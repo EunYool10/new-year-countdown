@@ -1,186 +1,278 @@
-// 새해 카운트다운 화면. 공개 페이지와 테스트 페이지가 이 파일을 같이 씁니다.
+// 새해 카운트다운. 공개 페이지와 테스트 페이지가 이 파일을 같이 씁니다.
 // options.shift: 테스트 페이지에서만 넘기는 함수. 시계를 몇 ms 옮길지 돌려줍니다.
 function startCountdown(options = {}) {
   const HOME = 'https://eunyool10.github.io/new-year-countdown/';
-  const KST = 9 * 3600e3;
+  const KST = 9 * 3600e3, DAY = 864e5;
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const two = n => String(n).padStart(2, '0');
+  const comma = n => n.toLocaleString('ko-KR');
 
-  document.body.insertAdjacentHTML('afterbegin', '<canvas id="sky" aria-hidden="true"></canvas>');
   const app = document.getElementById('app');
   app.dataset.ready = '0';
   app.innerHTML = `
-    <h1></h1>
-    <section class="face count">
-      <p class="days"></p>
-      <div class="clock" role="timer"><span></span><i></i><span></span><i></i><span></span></div>
-      <p class="until"></p>
-    </section>
-    <section class="face final" aria-live="assertive"><b></b></section>
-    <section class="face happy" aria-live="polite">
-      <p class="year"></p>
-      <p class="words" lang="en"><span>Happy</span> <span>New</span> <span>Year</span></p>
-    </section>
-    <div class="tools">
-      <button type="button" id="full">전체 화면</button>
-      <button type="button" id="share">공유</button>
-      <button type="button" id="sound" aria-pressed="false">소리 켜기</button>
-    </div>`;
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="stage">
+      <header><h1></h1><p class="now"></p></header>
+      <section class="face count" role="timer" aria-label="새해까지 남은 시간">
+        <div class="clock">
+          <div class="unit days"><b></b><small>일</small></div>
+          <div class="unit"><b></b><small>시간</small></div>
+          <div class="unit"><b></b><small>분</small></div>
+          <div class="unit secs"><b></b><em aria-hidden="true"></em><small>초</small></div>
+        </div>
+        <p class="until"></p>
+      </section>
+      <section class="face final" aria-live="assertive"><b></b></section>
+      <section class="face happy" aria-live="polite">
+        <p class="year"></p>
+        <p class="words" lang="en"><span>Happy</span> <span>New</span> <span>Year</span></p>
+        <p class="vow"></p>
+      </section>
+      <div class="tools">
+        <button type="button" id="full">전체 화면</button>
+        <button type="button" id="share">공유</button>
+        <button type="button" id="sound" aria-pressed="false">소리 켜기</button>
+        <button type="button" id="more" aria-expanded="false" aria-controls="drawer">자세히</button>
+      </div>
+    </div>
+    <aside id="drawer" aria-label="자세히" hidden>
+      <div class="top"><h2>자세히</h2><button type="button" id="close">닫기</button></div>
+      <section>
+        <h3>남은 시간을 한 단위로</h3>
+        <dl><div><dt>시간</dt><dd id="allH"></dd></div><div><dt>분</dt><dd id="allM"></dd></div><div><dt>초</dt><dd id="allS"></dd></div></dl>
+      </section>
+      <section>
+        <h3 id="yearName"></h3>
+        <div class="bar"><i id="yearBar"></i></div>
+        <p class="line"><span id="yearPart"></span><span id="yearDay"></span></p>
+      </section>
+      <section>
+        <h3>시각 맞추기</h3>
+        <dl><div><dt>기준</dt><dd id="syncFrom"></dd></div><div><dt>오차</dt><dd id="syncError"></dd></div><div><dt>이 기기 시계</dt><dd id="syncDevice"></dd></div></dl>
+        <button type="button" id="resync">다시 맞추기</button>
+      </section>
+      <section>
+        <h3>세계의 새해</h3>
+        <table><thead><tr><th>도시</th><th>지금</th><th>새해까지</th></tr></thead><tbody id="world"></tbody></table>
+      </section>
+      <section>
+        <h3><label for="vow">새해 다짐</label></h3>
+        <input id="vow" type="text" maxlength="40" placeholder="예: 매일 30분 걷기" autocomplete="off">
+        <p class="hint">0시가 되면 화면에 나옵니다. 이 기기에만 저장돼요.</p>
+      </section>
+      <section>
+        <h3>화면과 소리</h3>
+        <div class="row"><label for="sky">하늘</label><select id="sky"><option value="auto">지금 서울 하늘</option><option value="day">낮</option><option value="dusk">해 질 녘</option><option value="night">밤</option></select></div>
+        <div class="row"><label for="cents">1/100초 보기</label><input id="cents" type="checkbox" role="switch"></div>
+        <div class="row"><label for="snow">눈 내리기</label><input id="snow" type="checkbox" role="switch"></div>
+        <div class="row"><label for="volume">소리 크기</label><input id="volume" type="range" min="0" max="100" step="5"></div>
+        <p class="hint keys">단축키: F 전체 화면, M 소리, D 자세히</p>
+      </section>
+      <section>
+        <h3>잊지 않게</h3>
+        <button type="button" id="ics">캘린더에 추가</button>
+        <p class="hint">12월 31일 밤 11시 50분 알림이 든 일정 파일을 받습니다.</p>
+      </section>
+    </aside>`;
   const $ = s => app.querySelector(s);
-  const title = $('h1'), days = $('.days'), digits = app.querySelectorAll('.clock span'), until = $('.until');
-  const last = $('.final b'), year = $('.year');
-
-  /* ---------- 시계: 기기 시계 대신 사이트 서버의 시각을 기준으로 ---------- */
-  let base = Date.now(), mark = performance.now(), gap = base - mark, syncing = null;
-  const real = () => base + performance.now() - mark;
-  const now = () => real() + (options.shift ? options.shift() : 0);
-  function setClock(offset) {
-    const p = performance.now(), d = Date.now();
-    base = d + offset; mark = p; gap = d - p;
+  const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+  const title = $('h1'), nowText = $('.now'), until = $('.until'), days = $('.days'), cents = $('.secs em');
+  const units = [...app.querySelectorAll('.unit b')], last = $('.final b'), drawer = $('#drawer');
+  const theme = document.querySelector('meta[name=theme-color]');
+  // 숫자마다 같은 너비의 칸에 넣어 글자가 흔들리지 않게 함
+  function digits(el, text) {
+    if (el.childElementCount !== text.length) el.innerHTML = '<i></i>'.repeat(text.length);
+    for (let i = 0; i < text.length; i++) put(el.children[i], text[i]);
   }
-  async function readServer() {
-    // 서버 시각은 초 단위라서, 여러 번 물어 겹치는 범위로 좁힙니다.
-    let lo = -Infinity, hi = Infinity;
-    for (let i = 0; i < 6; i++) {
-      const sent = Date.now();
+
+  /* ---------- 설정(이 기기에만 저장) ---------- */
+  const KEY = 'countdown-settings';
+  const set = { sky: 'auto', cents: true, snow: false, volume: 70, vow: '' };
+  try { Object.assign(set, JSON.parse(localStorage.getItem(KEY))); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch {} };
+  const fine = () => set.cents && !still.matches;
+
+  const scene = createScene($('#scene'));
+  scene.look({ mode: set.sky, snowing: set.snow });
+
+  /* ---------- 시계 ----------
+     기기 시계를 쓰지 않고, 사이트 서버가 응답에 적는 시각에 맞춥니다.
+     서버 시각은 초 단위라서 "초가 바뀌는 순간"을 노려 여러 번 물어 범위를 반씩 좁힙니다.
+     서버 시각 = performance.now() + offset, 오차는 남은 범위의 절반입니다. */
+  let offset = Date.now() - performance.now(), gap = offset, error = Infinity, syncedAt = 0, syncing = null, state = 'wait';
+  const real = () => performance.now() + offset;
+  const now = () => real() + (options.shift ? options.shift() : 0);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function measure(apply) {
+    let lo = -Infinity, hi = Infinity, trip = 400;
+    for (let i = 0; i < 12; i++) {
+      if (i) {   // 다음 요청이 서버에서 초가 바뀌는 순간에 닿도록 기다림
+        const ahead = performance.now() + 15, mid = (lo + hi) / 2 + trip / 2;
+        await sleep(15 + (1000 - (ahead + mid) % 1000) % 1000);
+      }
+      const sent = performance.now();
       const res = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
-      const got = Date.now(), server = Date.parse(res.headers.get('date'));
+      const got = performance.now(), server = Date.parse(res.headers.get('date'));
       if (!server) throw new Error('no date');
-      lo = Math.max(lo, server - got);
-      hi = Math.min(hi, server + 1000 - sent);
-      if (lo > hi) throw new Error('clock moved');
-      if (hi - lo < 250) break;
-      await new Promise(r => setTimeout(r, 170));
+      trip = Math.min(trip, got - sent);
+      const a = server - got, b = server + 1000 - sent;
+      if (a > hi + 60 || b < lo - 60) throw new Error('clock moved');
+      lo = Math.max(lo, Math.min(a, hi)); hi = Math.min(hi, Math.max(b, lo));
+      apply((lo + hi) / 2, (hi - lo) / 2, false);
+      if (hi - lo < Math.max(16, trip * 1.15)) break;
     }
-    return (lo + hi) / 2;
+    apply((lo + hi) / 2, Math.max(5, (hi - lo) / 2), true);
   }
   function sync() {
-    syncing ??= readServer().then(setClock, () => {
-      // 서버에 닿지 않으면(인터넷 끊김, 파일로 직접 열기) 기기 시계를 씁니다.
-      if (app.dataset.ready === '0') setClock(0);
-    }).finally(() => { syncing = null; tick(); });
+    syncing ??= (async () => {
+      const first = state !== 'ok';
+      gap = Date.now() - performance.now();
+      for (let round = 0; round < 2; round++) {
+        try {
+          await measure((o, e, done) => {
+            if (!done && !first) return;        // 이미 맞춘 뒤에는 끝난 값만 씀
+            offset = o; error = e; state = done ? 'ok' : 'tune'; syncedAt = performance.now();
+            begin();
+          });
+          return true;
+        } catch {}
+      }
+      if (first) { offset = gap; error = Infinity; state = 'device'; }   // 서버에 닿지 않음
+      return false;
+    })().finally(() => { syncing = null; begin(); tick(); });
     return syncing;
   }
+  function begin() { if (app.dataset.ready === '0') { app.dataset.ready = '1'; tick(); } }
+
+  /* ---------- 날짜 ---------- */
+  const seoul = t => new Date(t + KST);             // getUTC…로 읽으면 서울 날짜
+  const newYear = y => Date.UTC(y, 0, 1) - KST;     // 서울 1월 1일 0시
+  const weekday = d => '일월화수목금토'[d.getUTCDay()] + '요일';
 
   /* ---------- 화면 ---------- */
-  const seoul = t => new Date(t + KST);                 // getUTC…로 읽으면 서울 날짜
-  const newYear = y => Date.UTC(y, 0, 1) - KST;         // 서울 1월 1일 0시
-  const week = '일월화수목금토';
-  const dateText = y => `${y}년 1월 1일 ${week[new Date(Date.UTC(y, 0, 1)).getUTCDay()]}요일`;
-  const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-  let phase = '', number = 0, timer = 0;
-
+  let phase = '', number = 0, timer = 0, goal = 0, shade = '';
   function tick() {
+    if (app.dataset.ready === '0') return;
     clearTimeout(timer);
-    const t = now(), d = seoul(t), y = d.getUTCFullYear();
-    let wait = 1000;
-    if (d.getUTCMonth() === 0 && d.getUTCDate() === 1) {   // 1월 1일 하루 동안
-      put(year, String(y));
+    const t = now(), d = seoul(t), y = d.getUTCFullYear(), first = d.getUTCMonth() === 0 && d.getUTCDate() === 1;
+    const left = newYear(y + 1) - t, s = Math.ceil(left / 1000);
+    goal = newYear(y + 1);
+    put(nowText, `서울 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${weekday(d)} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`);
+    if (first) {                                     // 1월 1일 하루 동안
+      put($('.year'), String(y));
+      put($('.vow'), set.vow);
+      scene.look({ happy: t - newYear(y) < 3600e3, left: 0, partyStart: newYear(y) });
       enter('happy', t - newYear(y) < 5000);
+    } else if (s <= 10) {
+      enter('final');
+      scene.look({ happy: false, left: s });         // 도시의 불이 차례로 꺼짐
+      if (s !== number) { number = s; last.textContent = s; pop(); beep(); }
     } else {
-      const left = newYear(y + 1) - t, s = Math.ceil(left / 1000);
-      wait = left % 1000 + 4;                              // 초가 바뀌는 순간에 맞춤
-      if (s <= 10) {
-        enter('final');
-        if (s !== number) { number = s; last.textContent = s; pop(); beep(); }
-      } else {
-        const n = Math.floor(s / 86400);
-        put(title, `${y + 1} 새해`);
-        if (days.dataset.n !== String(n)) {
-          days.dataset.n = n;
-          days.innerHTML = `${n}<span>일</span>`;
-          days.hidden = n === 0;
-        }
-        [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((v, i) => put(digits[i], two(v)));
-        put(until, `${dateText(y + 1)}까지 남은 시간 (서울 시간)`);
-        enter('count');
-      }
+      scene.look({ happy: false, left: 0 });
+      put(title, `${y + 1}년 새해까지`);
+      put(until, `${y + 1}년 1월 1일 ${weekday(new Date(Date.UTC(y + 1, 0, 1)))} 0시, 서울 시간`);
+      enter('count');
+      numbers(left);
     }
-    timer = setTimeout(tick, wait);
+    scene.time(t);
+    if (shade !== scene.color) { shade = scene.color; app.style.setProperty('--sky', shade); if (theme) theme.content = shade; }
+    details();
+    // 남은 시간의 초와 시계의 초는 같은 순간에 바뀌므로 한 번만 맞추면 됨
+    timer = setTimeout(tick, 1000 - ((t % 1000) + 1000) % 1000 + 3);
   }
+  function numbers(left) {
+    // 1/100초를 보일 때는 내림, 초만 보일 때는 올림: 어느 쪽이든 0이 되는 순간이 0시
+    const ms = Math.max(0, left), s = fine() ? Math.floor(ms / 1000) : Math.ceil(ms / 1000), n = Math.floor(s / 86400);
+    days.hidden = n === 0;
+    cents.hidden = !fine();
+    digits(units[0], String(n)); digits(units[1], two(Math.floor(s / 3600) % 24)); digits(units[2], two(Math.floor(s / 60) % 60)); digits(units[3], two(s % 60));
+    if (fine()) digits(cents, two(Math.floor(ms / 10) % 100));
+  }
+  (function run() {   // 1/100초는 화면이 그려질 때마다
+    requestAnimationFrame(run);
+    if (phase === 'count' && fine()) numbers(goal - now());
+  })();
   function enter(next, live) {
     if (next === phase) return;
     phase = next; number = 0;
     app.dataset.phase = next;
-    stopBells(); sparks.length = rockets.length = 0;
-    if (next === 'happy') {
-      party = performance.now() + (live ? 60000 : 0);
-      fire = 0;
-      if (live) ringMany(options.shift ? 3 : 33);          // 제야의 종은 서른세 번
-    }
+    stopBells();
+    if (next === 'happy' && live) ringMany(options.shift ? 3 : 33);   // 제야의 종은 서른세 번
   }
   function pop() {
-    if (!still.matches) last.animate([{ transform: 'scale(1.18)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (!still.matches) last.animate([{ transform: 'scale(1.16)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
 
-  /* ---------- 밤하늘과 불꽃 ---------- */
-  const sky = document.getElementById('sky'), g = sky.getContext('2d');
-  const stars = [], rockets = [], sparks = [];
-  const tones = ['#ffd166', '#ff6b5e', '#7cc4ff', '#9be38a', '#ffffff', '#ff9ecb'];
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let W = 0, H = 0, before = 0, fire = 0, party = 0;
+  /* ---------- 자세히 ---------- */
+  const cities = [['키리티마티', 'Pacific/Kiritimati'], ['오클랜드', 'Pacific/Auckland'], ['시드니', 'Australia/Sydney'], ['서울', 'Asia/Seoul'], ['베이징', 'Asia/Shanghai'],
+    ['방콕', 'Asia/Bangkok'], ['뉴델리', 'Asia/Kolkata'], ['두바이', 'Asia/Dubai'], ['파리', 'Europe/Paris'], ['런던', 'Europe/London'],
+    ['상파울루', 'America/Sao_Paulo'], ['뉴욕', 'America/New_York'], ['로스앤젤레스', 'America/Los_Angeles'], ['호놀룰루', 'Pacific/Honolulu']]
+    .map(([name, zone]) => ({ name, f: new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }) }));
+  function local(city, t) {   // 그 도시의 벽시계를 UTC처럼 읽을 수 있는 값으로
+    const p = {}; for (const { type, value } of city.f.formatToParts(t)) p[type] = +value;
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  }
+  function details() {
+    if (drawer.hidden) return;
+    const t = now(), y = seoul(t).getUTCFullYear(), start = newYear(y), end = newYear(y + 1), left = end - t;
+    put($('#allH'), comma(Math.floor(left / 3600e3)) + '시간');
+    put($('#allM'), comma(Math.floor(left / 60e3)) + '분');
+    put($('#allS'), comma(Math.floor(left / 1000)) + '초');
+    const part = (t - start) / (end - start) * 100;
+    put($('#yearName'), `${y}년이 지나간 만큼`);
+    $('#yearBar').style.width = part + '%';
+    put($('#yearPart'), (Math.floor(part * 1e5) / 1e5).toFixed(5) + '%');
+    put($('#yearDay'), `${Math.round((end - start) / DAY)}일 중 ${Math.floor((t - start) / DAY) + 1}번째 날`);
 
-  function resize() {
-    const r = Math.min(2, devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    sky.width = W * r; sky.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
-    const want = Math.round(Math.min(170, 45 + W * H / 13000));
-    while (stars.length < want) stars.push({ x: Math.random(), y: Math.random(), z: Math.random() ** 2.2, p: rnd(0, 6.3) });
-    stars.length = want;
-    if (still.matches) draw(0);
-  }
-  function burst(x, y) {
-    const c = tones[Math.floor(Math.random() * tones.length)], c2 = Math.random() < .35 ? '#ffffff' : c;
-    const n = W < 600 ? 60 : 95, v = Math.min(W, H) * rnd(.6, .95);
-    for (let i = 0; i < n && sparks.length < 1100; i++) {
-      const a = Math.random() * 6.283, k = v * Math.sqrt(rnd(.15, 1));
-      sparks.push({ x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k, t: 0, life: rnd(1.1, 2.1), c: i % 4 ? c : c2 });
-    }
-  }
-  function draw(dt) {
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = '#d5e4ee';
-    for (const s of stars) {                               // 큰 별이 더 빨리 흐름
-      s.y += dt * (.003 + s.z * .012); s.x += dt * (.001 + s.z * .003);
-      if (s.y > 1.01) { s.y = -.01; s.x = Math.random(); }
-      if (s.x > 1.01) s.x = -.01;
-      s.p += dt * 1.3;
-      g.globalAlpha = .55 + .4 * s.z + .12 * Math.sin(s.p);
-      g.beginPath(); g.arc(s.x * W, s.y * H, .6 + s.z * 3.1, 0, 6.283); g.fill();
-    }
-    g.globalAlpha = 1;
-    if (phase !== 'happy' || still.matches) return;
+    put($('#syncFrom'), { wait: '맞추는 중', tune: '서버 시각, 맞추는 중', ok: '서버 시각', device: '이 기기 시계' }[state]);
+    put($('#syncError'), error < Infinity ? `±${(Math.ceil(error / 10) / 100).toFixed(2)}초` : '알 수 없음');
+    const off = Date.now() - real();
+    put($('#syncDevice'), error === Infinity ? '비교할 수 없음' : Math.abs(off) <= Math.max(50, error) ? '정확함' : `${(Math.abs(off) / 1000).toFixed(2)}초 ${off > 0 ? '빠름' : '느림'}`);
 
-    if ((fire -= dt) <= 0) {
-      const busy = performance.now() < party;              // 처음 1분은 자주, 그 뒤로는 가끔
-      fire = busy ? rnd(.22, .6) : rnd(1.6, 3.2);
-      const top = rnd(.12, .5) * H, speed = Math.sqrt(2 * 520 * (H - top));
-      rockets.push({ x: rnd(.1, .9) * W, y: H, vx: rnd(-40, 40), vy: -speed, c: '#ffe9c4' });
-    }
-    g.lineCap = 'round'; g.lineWidth = 2;
-    for (let i = rockets.length; i--;) {
-      const r = rockets[i];
-      r.vy += 520 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
-      if (r.vy > -60) { burst(r.x, r.y); rockets.splice(i, 1); continue; }
-      g.strokeStyle = r.c; g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(r.x - r.vx * .05, r.y - r.vy * .05); g.stroke();
-    }
-    for (let i = sparks.length; i--;) {
-      const p = sparks[i], drag = Math.exp(-2.1 * dt);
-      if ((p.t += dt) > p.life) { sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; }
-      p.vx *= drag; p.vy = p.vy * drag + 95 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      g.globalAlpha = (1 - p.t / p.life) ** .8; g.strokeStyle = p.c; g.lineWidth = 2.2;
-      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .07, p.y - p.vy * .07 + .5); g.stroke();
-    }
-    g.globalAlpha = 1;
+    const sec = Math.floor(t / 1000) * 1000;
+    $('#world').innerHTML = cities.map(c => {
+      const here = local(c, sec), w = new Date(here), done = w.getUTCMonth() === 0 && w.getUTCDate() === 1;
+      const m = Math.ceil((Date.UTC(w.getUTCFullYear() + 1, 0, 1) - here) / 60e3), dd = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24;
+      const rest = done ? '새해예요' : `${dd ? dd + '일 ' : ''}${hh}시간 ${m % 60}분`;
+      return { at: done ? -1 : m, row: `<tr${c.name === '서울' ? ' class="me"' : ''}><td>${c.name}</td><td>${w.getUTCMonth() + 1}/${w.getUTCDate()} ${two(w.getUTCHours())}:${two(w.getUTCMinutes())}</td><td>${rest}</td></tr>` };
+    }).sort((a, b) => a.at - b.at).map(v => v.row).join('');
   }
-  function frame(t) {
-    if (!still.matches) draw(Math.min(.05, (t - before) / 1000));
-    before = t;
-    requestAnimationFrame(frame);
+  function openDrawer(open) {
+    drawer.hidden = !open;
+    app.classList.toggle('open', open);
+    $('#more').setAttribute('aria-expanded', open);
+    if (open) details();
+    $(open ? '#close' : '#more').focus({ preventScroll: true });
   }
+  $('#more').onclick = () => openDrawer(drawer.hidden);
+  $('#close').onclick = () => openDrawer(false);
+  $('#resync').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = '맞추는 중';
+    b.textContent = await sync() ? '맞췄어요' : '서버에 닿지 않아요';
+    setTimeout(() => { b.disabled = false; b.textContent = '다시 맞추기'; }, 1800);
+  };
+
+  /* ---------- 설정 칸 ---------- */
+  const sky = $('#sky'), centBox = $('#cents'), snow = $('#snow'), volume = $('#volume'), vow = $('#vow');
+  sky.value = set.sky; centBox.checked = set.cents; snow.checked = set.snow; volume.value = set.volume; vow.value = set.vow;
+  sky.onchange = () => { set.sky = sky.value; scene.look({ mode: set.sky }); save(); tick(); };
+  snow.onchange = () => { set.snow = snow.checked; scene.look({ snowing: set.snow }); save(); };
+  centBox.onchange = () => { set.cents = centBox.checked; save(); tick(); };
+  vow.oninput = () => { set.vow = vow.value.trim(); put($('.vow'), set.vow); save(); };
+  volume.oninput = () => { set.volume = +volume.value; if (out) out.gain.value = set.volume / 100; save(); };
+  volume.onchange = () => beep();
+
+  $('#ics').onclick = () => {
+    const y = seoul(now()).getUTCFullYear() + 1, at = newYear(y), z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
+    const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//new-year-countdown//KO', 'BEGIN:VEVENT', `UID:new-year-${y}@eunyool10.github.io`, `DTSTAMP:${z(real())}`, `DTSTART:${z(at - 600e3)}`, `DTEND:${z(at + 600e3)}`,
+      `SUMMARY:${y}년 새해 카운트다운`, `URL:${HOME}`, `DESCRIPTION:${HOME}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${y}년 새해까지 10분`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.download = `새해-카운트다운-${y}.ics`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
 
   /* ---------- 소리 ---------- */
-  let audio = null, out = null, on = false, bells = [];
+  let audio = null, out = null, on = false, bells = [], noise = null;
   function tone(f, v, len) {
     const t = audio.currentTime, o = audio.createOscillator(), a = audio.createGain();
     o.frequency.value = f;
@@ -191,31 +283,39 @@ function startCountdown(options = {}) {
   function bell() {   // 조금 어긋난 두 낮은 음이 겹쳐 종소리가 웅웅거립니다(맥놀이)
     if (on) for (const a of [[98, .34, 9], [98.7, .3, 9], [196.5, .2, 6], [262, .13, 4.5], [371, .09, 3], [528, .05, 1.8], [742, .03, .9]]) tone(...a);
   }
+  scene.onpop = () => {   // 멀리서 터지는 불꽃
+    if (!on) return;
+    if (!noise) { noise = audio.createBuffer(1, audio.sampleRate * .6, audio.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / d.length * 7); }
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), a = audio.createGain();
+    s.buffer = noise; s.playbackRate.value = .6 + Math.random() * .5; f.type = 'lowpass'; f.frequency.value = 420; a.gain.value = .3;
+    s.connect(f).connect(a).connect(out); s.start(audio.currentTime + .25);
+  };
   function stopBells() { bells.forEach(clearTimeout); bells = []; }
   function ringMany(n) { for (let i = 0; i < n; i++) bells.push(setTimeout(bell, i * 5000)); }
-  $('#sound').onclick = async e => {
-    const b = e.currentTarget;
+  const soundButton = $('#sound');
+  soundButton.onclick = async () => {
     on = !on;
     try {
       if (!audio) {
         audio = new (window.AudioContext || window.webkitAudioContext)();
-        out = audio.createDynamicsCompressor(); out.connect(audio.destination);
+        const limit = audio.createDynamicsCompressor(); limit.connect(audio.destination);
+        out = audio.createGain(); out.gain.value = set.volume / 100; out.connect(limit);
       }
       await (on ? audio.resume() : audio.suspend());
     } catch { on = false; }
-    b.setAttribute('aria-pressed', on);
-    b.textContent = on ? '소리 끄기' : '소리 켜기';
+    soundButton.setAttribute('aria-pressed', on);
+    soundButton.textContent = on ? '소리 끄기' : '소리 켜기';
     beep();
   };
 
-  /* ---------- 단추 ---------- */
+  /* ---------- 전체 화면, 공유, 단축키 ---------- */
   const full = $('#full'), share = $('#share');
-  let lock = null, rest = 0;
+  let lock = null, rest = 0, told = 0;
   full.hidden = !document.fullscreenEnabled;
   full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   function wake() {
     document.body.classList.remove('idle'); clearTimeout(rest);
-    if (document.fullscreenElement) rest = setTimeout(() => document.body.classList.add('idle'), 3000);
+    if (document.fullscreenElement) rest = setTimeout(() => { if (drawer.hidden) document.body.classList.add('idle'); }, 3000);
   }
   for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake);
   async function keepAwake() {   // 전체 화면으로 켜 두는 동안 화면이 꺼지지 않게
@@ -228,7 +328,6 @@ function startCountdown(options = {}) {
     full.textContent = document.fullscreenElement ? '전체 화면 끄기' : '전체 화면';
     wake(); keepAwake();
   });
-  let told = 0;
   share.onclick = async () => {
     let text = '주소를 복사했어요';
     try {
@@ -241,17 +340,20 @@ function startCountdown(options = {}) {
     share.textContent = text;
     clearTimeout(told); told = setTimeout(() => { share.textContent = '공유'; }, 2000);
   };
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !drawer.hidden) return openDrawer(false);
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input,select,textarea')) return;
+    ({ KeyF: () => full.hidden || full.click(), KeyM: () => soundButton.click(), KeyD: () => openDrawer(drawer.hidden) })[e.code]?.();
+  });
 
   /* ---------- 시작 ---------- */
-  addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); keepAwake(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); keepAwake(); if (performance.now() - syncedAt > 60e3) sync(); } });
   setInterval(() => {   // 기기 시계를 바꾸거나 절전에서 깨어나면 서버 시각을 다시 확인
-    if (Math.abs(Date.now() - performance.now() - gap) > 1500) sync();
+    if (Math.abs(Date.now() - performance.now() - gap) > 700) sync();
   }, 1000);
   setInterval(sync, 10 * 60e3);
-  resize();
-  requestAnimationFrame(frame);
-  Promise.race([sync(), new Promise(r => setTimeout(r, 2500))]).then(() => { app.dataset.ready = '1'; tick(); });
+  setTimeout(begin, 2500);
+  sync();
 
-  return { now, real, newYear, seoul, refresh() { phase = ''; tick(); } };
+  return { now, real, newYear, seoul, clock: () => ({ offset, error, state }), refresh() { phase = ''; tick(); } };
 }
