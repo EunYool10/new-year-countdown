@@ -7,7 +7,10 @@ function createTalk(box, { real, admin }) {
   const NOW = { '.sv': 'timestamp' };              // 저장되는 순간의 서버 시각
   const BAD = /시발|씨발|씨빨|씹새|병신|좆|지랄|니애미|느금|개새끼|ㅅㅂ|ㅂㅅ|ㅄ|fuck/i;
   const LINK = /https?:|www[.]|[.](com|net|org|kr|io|gg|me|xyz)|01[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}/i;
-  const TITLE = /은율|개발자|운영자|관리자/;
+  const TITLE = /은[^가-힣]*율|개[^가-힣]*발[^가-힣]*자|운[^가-힣]*영[^가-힣]*자|관[^가-힣]*리[^가-힣]*자/;
+  // 눈에 안 보이는 글자, 글 방향을 뒤집는 글자, 풀어 쓴 자모. 이름에서는 이모지를 잇는 글자도 뺌
+  const HIDDEN = /[\u0001-\u001f\u007f-\u00a0\u00ad\u034f\u061c\u1100-\u11ff\u17b4\u17b5\u180b-\u180f\u2000-\u200c\u200e\u200f\u2027-\u202f\u205f-\u206f\u2800\u3000\u3164\ua960-\ua97f\ud7b0-\ud7ff\ufeff\uffa0-\uffdc]/g, JOIN = /[\u200d\ufe00-\ufe0f]/g;
+  const clean = s => s.normalize('NFC').replace(/\s+/g, ' ').replace(HIDDEN, '').trim();
   const random = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const make = (tag, name, text = '') => { const e = document.createElement(tag); if (name) e.className = name; e.textContent = text; return e; };
@@ -16,6 +19,7 @@ function createTalk(box, { real, admin }) {
   const KEY = 'countdown-talk';
   const me = { name: '', who: random(6), mine: {} };
   try { Object.assign(me, JSON.parse(localStorage.getItem(KEY))); } catch {}
+  const nickname = () => clean(me.name).replace(JOIN, '').trim();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
   const device = /iPad|Tablet/i.test(navigator.userAgent) ? '태블릿' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? '휴대폰' : '컴퓨터';
 
@@ -51,11 +55,11 @@ function createTalk(box, { real, admin }) {
   const patch = body => fetch(`${DB}/.json?print=silent`, { method: 'PATCH', body: JSON.stringify(body) });
 
   async function send(text, re) {
-    const id = Math.floor(real()).toString(36) + random(10), name = admin ? '은율' : me.name || '익명';
+    const id = Math.floor(real()).toString(36) + random(10), name = admin ? '은율' : nickname() || '익명';
     const comment = { name, text, at: NOW }, body = { [`comments/${id}`]: comment, [`log/${id}`]: { name, text, at: NOW, who: me.who, device } };
     if (re) comment.re = re;
     if (admin) { comment.dev = true; comment.act = random(16); body[`acts/${comment.act}`] = { key: admin, id }; }
-    else { body.last = NOW; body[`own/${id}`] = random(32); }
+    else { body.last = { at: NOW, id }; body[`own/${id}`] = random(32); }
     for (let i = 0; i < 5; i++) {                  // 여럿이 한꺼번에 쓰면 조금씩 기다렸다 차례로
       const r = await patch(body);
       if (r.ok) {
@@ -153,10 +157,10 @@ function createTalk(box, { real, admin }) {
   nick.oninput = () => { me.name = nick.value.trim(); save(); };
   form.onsubmit = async e => {
     e.preventDefault();
-    const text = say.value.trim().replace(/\s+/g, ' ');
+    const text = clean(say.value);
     if (!text || submit.disabled) return;
     if (!admin) {
-      if (TITLE.test(me.name) || BAD.test(me.name)) return tell('이 별명은 쓸 수 없어요');
+      if (TITLE.test(nickname()) || BAD.test(nickname())) return tell('이 별명은 쓸 수 없어요');
       if (BAD.test(text)) return tell('쓸 수 없는 말이 들어 있어요');
       if (LINK.test(text)) return tell('링크와 전화번호는 남길 수 없어요');
     }

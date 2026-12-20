@@ -2,6 +2,7 @@
 // 비밀번호는 소스에 적지 않고, 되돌릴 수 없는 값(PBKDF2)만 비교합니다.
 // 같은 계산의 뒤쪽 절반은 댓글 관리 열쇠로 씁니다. 앞쪽 절반만 공개되어 있어 열쇠를 알아낼 수 없습니다.
 {
+  const LOCK = { salt: '34f567410770817556cce2bd8754b838', hash: '76c98c85c537a139c75442174847f447efac3d6fe1a7356913d40140a0beb431', rounds: 600000 };
   const $ = id => document.getElementById(id);
   const two = n => String(n).padStart(2, '0');
   const KEY = 'countdown-test-pass';
@@ -66,7 +67,7 @@
       $('logNote').textContent = rows.length ? `최근 ${rows.length}개, 숨긴 글 ${rows.filter(r => r.gone === 'dev').length}개, 쓴 사람이 지운 글 ${rows.filter(r => r.gone === 'me').length}개` : '아직 댓글이 없어요';
       $('logList').replaceChildren(...rows.map(r => {
         const li = make('li', r.gone), meta = make('p', 'meta'), acts = make('div', 'acts');
-        meta.append(make('b', '', r.name), make('span', '', stamp(r.at).join(' ')), make('span', '', r.device), make('span', '', `번호 ${r.who}`), make('span', 'state', STATE[r.gone]));
+        meta.append(make('b', '', r.name), make('span', '', stamp(r.at).join(' ')), make('span', '', r.device), make('span', '', `번호 ${r.who}`), make('span', 'state', r.shown ? STATE[r.gone] : '댓글창에서 뺌'));
         li.append(meta, make('p', 'said', r.text));
         if (r.gone !== 'me' && r.shown) {
           const b = make('button');

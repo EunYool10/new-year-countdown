@@ -1,6 +1,7 @@
 // 새해 카운트다운. 공개 페이지와 테스트 페이지가 이 파일을 같이 씁니다.
 // options.shift: 테스트 페이지에서만 넘기는 함수. 시계를 몇 ms 옮길지 돌려줍니다.
 // options.admin: 테스트 페이지에서만 넘기는 댓글 관리 열쇠
+// 공개 페이지는 <script data-start>로 부르고, 테스트 페이지는 비밀번호를 맞힌 뒤 직접 부릅니다.
 function startCountdown(options = {}) {
   const HOME = 'https://eunyool10.github.io/new-year-countdown/';
   const PROFILE = 'https://eunyool10.github.io/link-collection/', REPO = 'https://github.com/EunYool10/new-year-countdown';
@@ -455,3 +456,4 @@ function startCountdown(options = {}) {
 
   return { now, real, newYear, seoul, talk, clock: () => ({ offset, error, state }), refresh() { phase = ''; tick(); } };
 }
+if ('start' in document.currentScript.dataset) startCountdown();
