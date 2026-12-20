@@ -11,7 +11,7 @@ body{
 h1{margin:0;padding:18px 16px 0;font-size:clamp(22px,2.2vw,32px);line-height:1.2;font-weight:700}
 .face{grid-row:3;display:none;justify-items:center;padding:0 16px}
 [data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:grid}
-[data-phase=final] h1,[data-phase=happy] h1{visibility:hidden}
+[data-phase=final] h1,[data-phase=happy] h1{display:none}
 
 /* 남은 시간 */
 .days{margin:0;font-size:clamp(40px,min(6.4vw,10vh),92px);line-height:1.1;font-weight:700}
