@@ -50,7 +50,7 @@ function createScene(canvas) {
   let W = 0, H = 0, u = 1, hz = 0, bankY = 0, ratio = 1;
   let houses = [], stars = [], farLine = [], nearLine = [], capLine = [];
   function build() {
-    const r = seeded(2027);
+    const r = seeded(year);   // 해마다 다른 도시
     const line = (base, parts) => { const p = []; for (let x = 0; x <= W + 6; x += 6) p.push([x, base - parts.reduce((s, [a, len, o]) => s + a * H * (.5 + .5 * sin(x / (len * u) + o)), 0)]); return p; };
     // 먼 산: 봉우리가 여럿인 산줄기. 글자가 놓이는 왼쪽은 낮게
     const peak = (x, len, o) => 1 - Math.abs(sin(x / (len * u) + o));
@@ -78,7 +78,7 @@ function createScene(canvas) {
   const rr = (r, a, c) => a + r() * (c - a);
 
   /* ---------- 상태 ---------- */
-  let time = Date.now(), mode = 'auto', snowing = false, left = 0, happy = false, drawnAt = -1, pal = NIGHT, alt = -30, dark = 1;
+  let year = YEARS.from, time = Date.now(), mode = 'auto', snowing = false, left = 0, happy = false, drawnAt = -1, pal = NIGHT, alt = -30, dark = 1;
   const MODES = { day: 25, dusk: -1, night: -30 };
   function litShare() {   // 시각마다 켜진 창문 비율
     if (happy) return 1;
@@ -145,7 +145,10 @@ function createScene(canvas) {
     // 눈 덮인 강가
     const edge = []; for (let x = 0; x <= W + 6; x += 6) edge.push([x, bankY + 5 * u * sin(x / (190 * u) + 1) + 2 * u * sin(x / (43 * u))]);
     fillLine(c, edge.map(([x, y]) => [x, y - 3 * u]), pal.shade, H); fillLine(c, edge, pal.bank, H);
-    people(c, W * (W < H ? .8 : .84), bankY + 10 * u);
+    const px = W * (W < H ? .8 : .84);
+    people(c, px, bankY + 10 * u);
+    c.fillStyle = pal.shade; c.beginPath(); c.ellipse(px - 66 * u, bankY + 14 * u, 30 * u, 4.6 * u, 0, 0, TAU); c.fill();
+    drawSnowAnimal(c, px - 74 * u, bankY + 14 * u, 1.2 * u, yearInfo(year), mix(pal.bank, '#ffffff', .8), mix(pal.bank, '#ffffff', .3));   // 그해의 띠 동물
     if (still.matches) frameOnce();
   }
   function moon(c, x, y, r, phase) {   // 실제 달 모양
@@ -320,14 +323,15 @@ function createScene(canvas) {
     get color() { return pal.sky; },
     set onpop(f) { onpop = f; },
     time(t) { time = t; if (W && Math.abs(t - drawnAt) > 20000) paint(); },
-    look(o) {   // { mode, snowing, left, happy, partyStart }
-      const was = [mode, left, happy].join();
+    look(o) {   // { year, mode, snowing, left, happy, partyStart }
+      const was = [year, mode, left, happy].join();
+      if ('year' in o && o.year !== year) { year = o.year; if (W) build(); }
       if ('mode' in o) mode = o.mode;
       if ('snowing' in o) snowing = o.snowing;
       if ('left' in o) left = o.left;
       if ('partyStart' in o) partyStart = o.partyStart;
       if ('happy' in o && o.happy !== happy) { happy = o.happy; fire = 0; rockets.length = sparks.length = 0; }
-      if (W && was !== [mode, left, happy].join()) paint();
+      if (W && was !== [year, mode, left, happy].join()) paint();
     }
   };
 }

@@ -2,7 +2,9 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#15214c;color:#fff;overflow:hidden;font:17px/1.5 var(--kr)}
+input{-webkit-user-select:text;user-select:text}
+a,canvas{-webkit-user-drag:none}
+body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:17px/1.5 var(--kr)}
 #app{position:relative;height:100%;overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #app[data-ready="0"] .stage{visibility:hidden}
@@ -11,7 +13,9 @@ body{margin:0;background:#15214c;color:#fff;overflow:hidden;font:17px/1.5 var(--
 .stage{container-type:size;position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:clamp(14px,3.4cqh,30px) 5cqw 0}
 h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
-.now{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums}
+.now{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.now span{display:block}
+.now span+span{font-size:15px}
 .face{display:none;padding:0 5cqw}
 [data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:block}
 [data-phase=final] header,[data-phase=happy] h1{visibility:hidden}
@@ -22,16 +26,22 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 .unit em{margin-left:.16em;font-size:.36em;color:var(--gold)}
 .unit small{display:block;margin:10px 0 0 .1em;font:600 clamp(15px,2.1cqw,26px)/1.2 var(--kr)}
 .until{margin:clamp(6px,2cqh,18px) 0 0;font-size:clamp(15px,1.5cqw,19px);font-weight:500;word-break:keep-all}
+.until span{display:inline-block}
+.until span+span{margin-left:1em;color:var(--gold);font-weight:700}
 
 .final{align-self:center;justify-self:center}
 .final b{display:block;font:700 min(70cqw,74cqh)/.8 var(--num)}
 .happy p{margin:0}
-.happy .year{font:600 min(9cqw,15cqh)/1 var(--num);color:var(--gold)}
+.happy .year{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font:600 min(9cqw,15cqh)/1 var(--num);color:var(--gold)}
+.happy .year b{font-weight:inherit}
+.happy .year span{font:700 clamp(18px,2.4cqw,30px)/1.3 var(--kr)}
+.happy .next{margin-top:.5em;font-size:clamp(16px,1.7cqw,21px);font-weight:500;font-variant-numeric:tabular-nums}
+.happy p:empty{display:none}
 .happy .words{font:700 min(15cqw,37cqh)/.9 var(--num);letter-spacing:-.01em}
 .happy .vow{margin-top:.6em;font-size:clamp(18px,2.6cqw,32px);font-weight:600;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 
 /* 글자 둘레에 하늘색 테두리를 둘러 달이나 눈 덮인 산과 겹쳐도 읽히게 */
-:is(header,.face) :is(h1,p,small){paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c);stroke-linejoin:round}
+.year span,:is(header,.face) :is(h1,p,small){paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c);stroke-linejoin:round}
 :is(.unit i,.final b,.happy .year,.happy .words){paint-order:stroke fill;-webkit-text-stroke:.07em var(--sky,#15214c)!important}
 
 /* 세로 화면: 날을 크게 한 줄, 시·분·초를 다음 줄에 */
@@ -46,12 +56,17 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 }
 
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 5cqw max(19px,env(safe-area-inset-bottom))}
-[data-phase=final] .tools{visibility:hidden}
+[data-phase=final] :is(.tools,.credit){visibility:hidden}
+.credit{position:absolute;right:5cqw;bottom:max(27px,env(safe-area-inset-bottom));margin:0;font-size:16px;font-weight:600;color:var(--deep)}
+a{color:inherit;text-decoration:none;border-bottom:1.5px solid}
+a:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
 button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor:pointer}
 .tools button{padding:0 16px;border:0;background:var(--deep);color:#fff}
 .tools button:hover{background:#26315f}
 .tools button:is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:var(--deep)}
 :is(button,input,select):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+/* 좁은 화면에서는 단추 줄에 자리가 없어 제목 옆으로 */
+@container (max-width:560px){.credit{top:clamp(14px,3.4cqh,30px);bottom:auto;color:#fff;font-size:15px;line-height:28px;paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c)}.now{text-align:left}.until span+span{margin-left:0}.until span{display:block}}
 @container (max-width:380px){.tools{gap:6px}.tools button{padding:0 11px;font-size:15px}}
 
 /* 자세히 */
@@ -87,10 +102,17 @@ input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:
 input[type=checkbox]:checked{background:#22639b}
 input[type=checkbox]:checked::after{transform:translateX(20px)}
 input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
+#leave{width:min(360px,calc(100vw - 32px));padding:22px;border:0;border-radius:10px;background:#fff;color:#161d33;font-size:16px}
+#leave::backdrop{background:rgb(8 13 36/.6)}
+#leave h2{margin:0;font-size:19px;line-height:1.35}
+#leave p{margin:8px 0 18px;color:var(--mute);overflow-wrap:anywhere}
+#leave div{display:flex;gap:8px}
+#leave button{flex:1;border:1px solid #aab2c4;background:#fff;color:#161d33}
+#leaveYes#leaveYes{border-color:var(--deep);background:var(--deep);color:#fff}
 @media(pointer:coarse){.keys{display:none}}
 @media(min-width:1000px){.open .stage{right:400px}}
 @media(max-width:640px){#drawer{inset:auto 0 0;width:100%;height:72%;border-top:1px solid var(--edge)}}
 
 /* 전체 화면에서 가만히 있으면 단추와 커서를 숨김 */
 .idle{cursor:none}
-.idle :is(.tools,.panel){visibility:hidden}
+.idle :is(.tools,.credit,.panel){visibility:hidden}

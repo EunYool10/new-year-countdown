@@ -18,7 +18,9 @@
     let shift = 0;
     const app = startCountdown({ shift: () => shift });
     const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
-    const next = () => app.newYear(app.seoul(app.real()).getUTCFullYear() + 1);   // 다가오는 새해
+    const soon = app.seoul(app.real()).getUTCFullYear() + 1, pick = $('pick');
+    for (let y = soon; y <= YEARS.to; y++) pick.add(new Option(`${y}년 ${yearInfo(y).short}`, y));
+    const next = () => app.newYear(+pick.value);   // 고른 해의 새해
     const jumps = [
       ['지금', null], ['하루 전', -DAY - 5000], ['1시간 전', -HOUR - 5000], ['1분 전', -MIN], ['15초 전', -15000],
       ['새해 순간', -3000], ['1월 1일 낮', 12 * HOUR], ['1월 2일', DAY + 9 * HOUR]
@@ -41,6 +43,11 @@
     function show() { $('clock').textContent = `${shift ? '가상 시각' : '실제 시각'} ${stamp(app.now()).join(' ')}`; }
     setInterval(show, 250); show();
     $('when').value = stamp(next() - 20000).join('T');
+    pick.onchange = () => {   // 해를 바꾸면 보던 장면 그대로 그해로
+      const at = [...$('jumps').children].findIndex(b => b.getAttribute('aria-pressed') === 'true');
+      $('jumps').children[at > 0 ? at : 1].click();
+      $('when').value = stamp(next() - 20000).join('T');
+    };
     $('jump').onsubmit = e => {
       e.preventDefault();
       const t = Date.parse($('when').value + '+09:00') || Date.parse($('when').value + ':00+09:00');

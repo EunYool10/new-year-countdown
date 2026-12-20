@@ -1,7 +1,7 @@
 body{display:grid;grid-template-rows:minmax(0,1fr) auto}
 #app{height:auto}
 #gate input,.panel input{min-height:44px;padding:0 12px;border:1px solid #7f8bb5;border-radius:8px;background:#0d1535;color:#fff;color-scheme:dark;font:inherit;font-size:16px}
-#gate button,.panel button{padding:0 13px;border:1px solid #7f8bb5;background:#0d1535;color:#fff;font-size:15px}
+#gate button,.panel button{flex:none;white-space:nowrap;padding:0 13px;border:1px solid #7f8bb5;background:#0d1535;color:#fff;font-size:15px}
 #gate button:hover,.panel button:hover{background:#26315f}
 .panel button[aria-pressed=true]{background:#fff;color:#0d1535}
 

@@ -2,6 +2,7 @@
 // options.shift: 테스트 페이지에서만 넘기는 함수. 시계를 몇 ms 옮길지 돌려줍니다.
 function startCountdown(options = {}) {
   const HOME = 'https://eunyool10.github.io/new-year-countdown/';
+  const PROFILE = 'https://eunyool10.github.io/link-collection/';
   const KST = 9 * 3600e3, DAY = 864e5;
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const two = n => String(n).padStart(2, '0');
@@ -12,7 +13,7 @@ function startCountdown(options = {}) {
   app.innerHTML = `
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="stage">
-      <header><h1></h1><p class="now"></p></header>
+      <header><h1></h1><p class="now"><span></span><span></span></p></header>
       <section class="face count" role="timer" aria-label="새해까지 남은 시간">
         <div class="clock">
           <div class="unit days"><b></b><small>일</small></div>
@@ -20,13 +21,14 @@ function startCountdown(options = {}) {
           <div class="unit"><b></b><small>분</small></div>
           <div class="unit secs"><b></b><em aria-hidden="true"></em><small>초</small></div>
         </div>
-        <p class="until"></p>
+        <p class="until"><span></span><span></span></p>
       </section>
       <section class="face final" aria-live="assertive"><b></b></section>
       <section class="face happy" aria-live="polite">
-        <p class="year"></p>
+        <p class="year"><b></b><span></span></p>
         <p class="words" lang="en"><span>Happy</span> <span>New</span> <span>Year</span></p>
         <p class="vow"></p>
+        <p class="next"></p>
       </section>
       <div class="tools">
         <button type="button" id="full">전체 화면</button>
@@ -34,6 +36,7 @@ function startCountdown(options = {}) {
         <button type="button" id="sound" aria-pressed="false">소리 켜기</button>
         <button type="button" id="more" aria-expanded="false" aria-controls="drawer">자세히</button>
       </div>
+      <p class="credit">제작 <a href="${PROFILE}" data-leave>은율</a></p>
     </div>
     <aside id="drawer" aria-label="자세히" hidden>
       <div class="top"><h2>자세히</h2><button type="button" id="close">닫기</button></div>
@@ -50,6 +53,11 @@ function startCountdown(options = {}) {
         <h3>시각 맞추기</h3>
         <dl><div><dt>기준</dt><dd id="syncFrom"></dd></div><div><dt>오차</dt><dd id="syncError"></dd></div><div><dt>이 기기 시계</dt><dd id="syncDevice"></dd></div></dl>
         <button type="button" id="resync">다시 맞추기</button>
+      </section>
+      <section id="future">
+        <h3>앞으로의 새해</h3>
+        <table><thead><tr><th>해</th><th>띠</th><th>1월 1일</th><th>디데이</th></tr></thead><tbody id="years"></tbody></table>
+        <button type="button" id="allYears"></button>
       </section>
       <section>
         <h3>세계의 새해</h3>
@@ -73,10 +81,19 @@ function startCountdown(options = {}) {
         <button type="button" id="ics">캘린더에 추가</button>
         <p class="hint">12월 31일 밤 11시 50분 알림이 든 일정 파일을 받습니다.</p>
       </section>
-    </aside>`;
+      <section>
+        <h3>만든 사람들</h3>
+        <dl><div><dt>제작</dt><dd><a href="${PROFILE}" data-leave>은율</a></dd></div><div><dt>QA</dt><dd>지우 / 한나</dd></div><div><dt>투자</dt><dd>TDS / YDS</dd></div></dl>
+      </section>
+    </aside>
+    <dialog id="leave" aria-labelledby="leaveTitle">
+      <h2 id="leaveTitle">외부 사이트로 이동할까요?</h2>
+      <p id="leaveUrl"></p>
+      <div><button type="button" id="leaveNo">취소</button><button type="button" id="leaveYes">이동</button></div>
+    </dialog>`;
   const $ = s => app.querySelector(s);
   const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-  const title = $('h1'), nowText = $('.now'), until = $('.until'), days = $('.days'), cents = $('.secs em');
+  const title = $('h1'), [nowText, syncText] = $('.now').children, [until, zodiac] = $('.until').children, days = $('.days'), cents = $('.secs em');
   const units = [...app.querySelectorAll('.unit b')], last = $('.final b'), drawer = $('#drawer');
   const theme = document.querySelector('meta[name=theme-color]');
   // 숫자마다 같은 너비의 칸에 넣어 글자가 흔들리지 않게 함
@@ -150,17 +167,23 @@ function startCountdown(options = {}) {
   const weekday = d => '일월화수목금토'[d.getUTCDay()] + '요일';
 
   /* ---------- 화면 ---------- */
-  let phase = '', number = 0, timer = 0, goal = 0, shade = '';
+  let phase = '', number = 0, timer = 0, goal = 0, shade = '', shownYear = 0;
+  const errorText = () => (Math.ceil(error / 10) / 100).toFixed(2);
   function tick() {
     if (app.dataset.ready === '0') return;
     clearTimeout(timer);
     const t = now(), d = seoul(t), y = d.getUTCFullYear(), first = d.getUTCMonth() === 0 && d.getUTCDate() === 1;
     const left = newYear(y + 1) - t, s = Math.ceil(left / 1000);
     goal = newYear(y + 1);
+    const target = first ? y : y + 1, info = yearInfo(target);   // 화면이 나타내는 해
+    if (target !== shownYear) { shownYear = target; app.style.setProperty('--gold', info.accent); }
+    scene.look({ year: target });
+    put(syncText, state === 'ok' ? `실제 시각과 동기화됨, 오차 ±${errorText()}초` : state === 'device' ? '서버에 닿지 않아 이 기기 시계로 세는 중' : '실제 시각에 맞추는 중');
     put(nowText, `서울 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${weekday(d)} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`);
     if (first) {                                     // 1월 1일 하루 동안
-      put($('.year'), String(y));
+      put($('.year b'), String(y)); put($('.year span'), info.title);
       put($('.vow'), set.vow);
+      put($('.next'), `${y + 1}년 새해까지 ${Math.floor((s - 1) / 86400)}일 ${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`);
       scene.look({ happy: t - newYear(y) < 3600e3, left: 0, partyStart: newYear(y) });
       enter('happy', t - newYear(y) < 5000);
     } else if (s <= 10) {
@@ -171,6 +194,7 @@ function startCountdown(options = {}) {
       scene.look({ happy: false, left: 0 });
       put(title, `${y + 1}년 새해까지`);
       put(until, `${y + 1}년 1월 1일 ${weekday(new Date(Date.UTC(y + 1, 0, 1)))} 0시, 서울 시간`);
+      put(zodiac, info.title);
       enter('count');
       numbers(left);
     }
@@ -225,9 +249,20 @@ function startCountdown(options = {}) {
     put($('#yearDay'), `${Math.round((end - start) / DAY)}일 중 ${Math.floor((t - start) / DAY) + 1}번째 날`);
 
     put($('#syncFrom'), { wait: '맞추는 중', tune: '서버 시각, 맞추는 중', ok: '서버 시각', device: '이 기기 시계' }[state]);
-    put($('#syncError'), error < Infinity ? `±${(Math.ceil(error / 10) / 100).toFixed(2)}초` : '알 수 없음');
+    put($('#syncError'), error < Infinity ? `±${errorText()}초` : '알 수 없음');
     const off = Date.now() - real();
     put($('#syncDevice'), error === Infinity ? '비교할 수 없음' : Math.abs(off) <= Math.max(50, error) ? '정확함' : `${(Math.abs(off) / 1000).toFixed(2)}초 ${off > 0 ? '빠름' : '느림'}`);
+
+    // 2050년까지의 새해. 지난 해는 목록에서 빠짐
+    const today = Math.floor((t + KST) / DAY) * DAY - KST, key = [y, today, allYears].join();
+    if (key !== listed) {
+      listed = key;
+      const list = []; for (let n = Math.max(y + 1, YEARS.from); n <= YEARS.to; n++) list.push(n);
+      $('#future').hidden = !list.length;
+      $('#allYears').hidden = list.length <= 5;
+      $('#allYears').textContent = allYears ? '접기' : `${YEARS.to}년까지 모두 보기`;
+      $('#years').innerHTML = (allYears ? list : list.slice(0, 5)).map(n => `<tr><td>${n}년</td><td>${yearInfo(n).short}</td><td>${weekday(new Date(Date.UTC(n, 0, 1)))}</td><td>D-${comma((newYear(n) - today) / DAY)}</td></tr>`).join('');
+    }
 
     const sec = Math.floor(t / 1000) * 1000;
     $('#world').innerHTML = cities.map(c => {
@@ -237,6 +272,8 @@ function startCountdown(options = {}) {
       return { at: done ? -1 : m, row: `<tr${c.name === '서울' ? ' class="me"' : ''}><td>${c.name}</td><td>${w.getUTCMonth() + 1}/${w.getUTCDate()} ${two(w.getUTCHours())}:${two(w.getUTCMinutes())}</td><td>${rest}</td></tr>` };
     }).sort((a, b) => a.at - b.at).map(v => v.row).join('');
   }
+  let allYears = false, listed = '';
+  $('#allYears').onclick = () => { allYears = !allYears; details(); };
   function openDrawer(open) {
     drawer.hidden = !open;
     app.classList.toggle('open', open);
@@ -251,6 +288,23 @@ function startCountdown(options = {}) {
     b.textContent = await sync() ? '맞췄어요' : '서버에 닿지 않아요';
     setTimeout(() => { b.disabled = false; b.textContent = '다시 맞추기'; }, 1800);
   };
+
+  /* ---------- 바깥 링크: 이동할지 먼저 묻기 ---------- */
+  const leave = $('#leave');
+  let leaveTo = '';
+  app.addEventListener('click', e => {
+    const a = e.target.closest('a[data-leave]');
+    if (!a) return;
+    e.preventDefault();
+    leaveTo = a.href;
+    $('#leaveUrl').textContent = leaveTo.replace(/^https:\/\/|\/$/g, '');
+    leave.showModal();
+  });
+  $('#leaveNo').onclick = () => leave.close();
+  $('#leaveYes').onclick = () => { leave.close(); window.open(leaveTo, '_blank', 'noopener'); };
+
+  /* ---------- 끌기 막기 ---------- */
+  for (const e of ['dragstart', 'selectstart']) document.addEventListener(e, v => { if (!v.target.closest?.('input')) v.preventDefault(); });
 
   /* ---------- 설정 칸 ---------- */
   const sky = $('#sky'), centBox = $('#cents'), snow = $('#snow'), volume = $('#volume'), vow = $('#vow');
@@ -341,6 +395,7 @@ function startCountdown(options = {}) {
     clearTimeout(told); told = setTimeout(() => { share.textContent = '공유'; }, 2000);
   };
   addEventListener('keydown', e => {
+    if (leave.open) return;
     if (e.key === 'Escape' && !drawer.hidden) return openDrawer(false);
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input,select,textarea')) return;
     ({ KeyF: () => full.hidden || full.click(), KeyM: () => soundButton.click(), KeyD: () => openDrawer(drawer.hidden) })[e.code]?.();
@@ -351,7 +406,8 @@ function startCountdown(options = {}) {
   setInterval(() => {   // 기기 시계를 바꾸거나 절전에서 깨어나면 서버 시각을 다시 확인
     if (Math.abs(Date.now() - performance.now() - gap) > 700) sync();
   }, 1000);
-  setInterval(sync, 10 * 60e3);
+  addEventListener('online', sync);
+  setInterval(sync, 3 * 60e3);
   setTimeout(begin, 2500);
   sync();
 
