@@ -18,3 +18,5 @@ body{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .panel.small{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
 .panel.small :is(p,#jump){margin:0}
 @media(max-width:600px){#jumps button{flex:1 1 30%}#when{flex:1 1 180px}}
+/* 높이가 낮으면(가로로 눕힌 폰) 펼친 패널이 화면을 밀지 않고 위에 덮임 */
+@media(max-height:520px){.panel:not(.small){position:fixed;inset:auto 0 0;z-index:5}}

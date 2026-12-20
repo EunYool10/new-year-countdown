@@ -11,16 +11,18 @@ body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:
 
 /* 화면 글자. 크기는 창이 아니라 이 칸의 크기에 맞춤 */
 .stage{container-type:size;position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:clamp(14px,3.4cqh,30px) 5cqw 0}
+header{grid-area:1/1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:clamp(14px,3.4cqh,30px) 5cqw 0}
 h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
 .now{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
 .now span{display:block}
 .now span+span{font-size:15px}
-.face{display:none;padding:0 5cqw}
+.face{grid-area:2/1;display:none;padding:0 5cqw}
 [data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:block}
-[data-phase=final] header,[data-phase=happy] h1{visibility:hidden}
+[data-phase=final] header{visibility:hidden}
+[data-phase=happy] h1{display:none}
+[data-phase=happy] .now{margin-left:auto}
 
-.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(19cqw,35cqh,290px)/.84 var(--num)}
+.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(19cqw,35cqh,(100cqh - 198px)/.86,290px)/.84 var(--num)}
 .unit b,.unit em{display:inline-flex;font-weight:inherit;font-style:normal}
 .unit i{width:.455em;font-style:normal;text-align:center}
 .unit em{margin-left:.16em;font-size:.36em;color:var(--gold)}
@@ -31,14 +33,17 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 
 .final{align-self:center;justify-self:center}
 .final b{display:block;font:700 min(70cqw,74cqh)/.8 var(--num)}
+/* 글자 크기 --w는 남는 높이에서 거꾸로 계산: --x는 아래 두 줄(다짐, 다음 새해)의 자리 */
+.happy{--x:44px;--w:min(15cqw,(94cqh - 80px - var(--x))/1.72);grid-area:1/1/3/2;padding-top:max(8px,4.5cqh)}
+.happy.vowed{--x:118px}
 .happy p{margin:0}
-.happy .year{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font:600 min(9cqw,15cqh)/1 var(--num);color:var(--gold)}
-.happy .year b{font-weight:inherit}
-.happy .year span{font:700 clamp(18px,2.4cqw,30px)/1.3 var(--kr)}
-.happy .next{margin-top:.5em;font-size:clamp(16px,1.7cqw,21px);font-weight:500;font-variant-numeric:tabular-nums}
 .happy p:empty{display:none}
-.happy .words{font:700 min(15cqw,37cqh)/.9 var(--num);letter-spacing:-.01em}
-.happy .vow{margin-top:.6em;font-size:clamp(18px,2.6cqw,32px);font-weight:600;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.happy .year{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font:600 calc(var(--w)*.55)/1 var(--num);color:var(--gold)}
+.happy .year b{font-weight:inherit}
+.happy .year span{font:700 clamp(17px,2.4cqw,30px)/1.3 var(--kr)}
+.happy .words{padding-bottom:.21em;font:700 var(--w)/.9 var(--num);letter-spacing:-.01em}   /* 아래 여백: p와 y의 꼬리 자리 */
+.happy .vow{margin-bottom:.35em;font-size:clamp(17px,2.4cqw,28px);font-weight:600;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
+.happy .next{font-size:clamp(16px,1.7cqw,21px);font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
 
 /* 글자 둘레에 하늘색 테두리를 둘러 달이나 눈 덮인 산과 겹쳐도 읽히게 */
 .year span,:is(header,.face) :is(h1,p,small){paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c);stroke-linejoin:round}
@@ -49,15 +54,26 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
   .clock{flex-wrap:wrap;font-size:min(25.5cqw,16cqh);gap:.16em .17em}
   .clock .days{flex:0 0 100%;display:flex;align-items:baseline;font-size:1.65em;line-height:.8}
   .days small{margin:0 0 0 8px;font-size:clamp(20px,6cqw,34px)}
-  .happy .words{font-size:min(34cqw,17cqh)}
+  .happy{--w:min(34cqw,(96cqh - 170px - var(--x))/3.35);grid-area:2/1;padding-top:6px}
+  .happy.vowed{--x:134px}
+  .happy .words{padding-bottom:.07em}
   .happy .words span{display:block}
-  .happy .year{font-size:min(17cqw,9cqh)}
   .final b{font-size:min(92cqw,60cqh)}
 }
 
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 5cqw max(19px,env(safe-area-inset-bottom))}
+/* 아주 낮은 화면: 동기화 줄을 빼고 다짐은 한 줄로 */
+@container (max-height:300px){
+  .now span+span{display:none}
+  .happy.vowed{--x:78px}
+  .happy .vow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+.tools{grid-area:3/1;display:flex;flex-wrap:wrap;gap:8px;padding:0 5cqw max(19px,env(safe-area-inset-bottom))}
 [data-phase=final] :is(.tools,.credit){visibility:hidden}
-.credit{position:absolute;right:5cqw;bottom:max(27px,env(safe-area-inset-bottom));margin:0;font-size:16px;font-weight:600;color:var(--deep)}
+/* 단추와 같은 바탕이라 낮의 흰 눈밭에서도 밤에도 또렷함 */
+.credit{position:absolute;right:5cqw;bottom:max(19px,env(safe-area-inset-bottom));margin:0;padding:0 16px;border-radius:8px;background:var(--deep);color:#fff;font-size:16px;font-weight:600;line-height:44px}
+.credit a{color:var(--gold)}
+#drawer a{color:#1b5c96}
 a{color:inherit;text-decoration:none;border-bottom:1.5px solid}
 a:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
 button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor:pointer}
@@ -66,8 +82,8 @@ button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor
 .tools button:is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:var(--deep)}
 :is(button,input,select):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
 /* 좁은 화면에서는 단추 줄에 자리가 없어 제목 옆으로 */
-@container (max-width:560px){.credit{top:clamp(14px,3.4cqh,30px);bottom:auto;color:#fff;font-size:15px;line-height:28px;paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c)}.now{text-align:left}.until span+span{margin-left:0}.until span{display:block}}
-@container (max-width:380px){.tools{gap:6px}.tools button{padding:0 11px;font-size:15px}}
+@container (max-width:560px){.credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:30px}.now,[data-phase=happy] .now{margin-left:0;text-align:left}.until span+span{margin-left:0}.until span{display:block}}
+@container (max-width:380px){.now span+span{font-size:13px}.tools{gap:6px}.tools button{padding:0 11px;font-size:15px}}
 
 /* 자세히 */
 #drawer{position:absolute;inset:0 0 0 auto;width:min(400px,100%);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#161d33;font-size:16px}

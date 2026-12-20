@@ -54,6 +54,7 @@
       if (t) go(t, null);
     };
     $('fold').onclick = () => { $('fold').textContent = $('panel').classList.toggle('small') ? '펴기' : '접기'; };
+    if (innerHeight <= 520) $('fold').click();
   }
 
   $('gate').onsubmit = async e => {

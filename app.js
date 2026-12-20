@@ -182,7 +182,7 @@ function startCountdown(options = {}) {
     put(nowText, `서울 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${weekday(d)} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`);
     if (first) {                                     // 1월 1일 하루 동안
       put($('.year b'), String(y)); put($('.year span'), info.title);
-      put($('.vow'), set.vow);
+      put($('.vow'), set.vow); $('.happy').classList.toggle('vowed', !!set.vow);
       put($('.next'), `${y + 1}년 새해까지 ${Math.floor((s - 1) / 86400)}일 ${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`);
       scene.look({ happy: t - newYear(y) < 3600e3, left: 0, partyStart: newYear(y) });
       enter('happy', t - newYear(y) < 5000);
@@ -312,7 +312,7 @@ function startCountdown(options = {}) {
   sky.onchange = () => { set.sky = sky.value; scene.look({ mode: set.sky }); save(); tick(); };
   snow.onchange = () => { set.snow = snow.checked; scene.look({ snowing: set.snow }); save(); };
   centBox.onchange = () => { set.cents = centBox.checked; save(); tick(); };
-  vow.oninput = () => { set.vow = vow.value.trim(); put($('.vow'), set.vow); save(); };
+  vow.oninput = () => { set.vow = vow.value.trim(); put($('.vow'), set.vow); $('.happy').classList.toggle('vowed', !!set.vow); save(); };
   volume.oninput = () => { set.volume = +volume.value; if (out) out.gain.value = set.volume / 100; save(); };
   volume.onchange = () => beep();
 
