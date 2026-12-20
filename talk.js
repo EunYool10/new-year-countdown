@@ -12,7 +12,7 @@ function createTalk(box, { real, admin }) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const make = (tag, name, text = '') => { const e = document.createElement(tag); if (name) e.className = name; e.textContent = text; return e; };
 
-  /* ---------- 이 기기에 남기는 것: 이름, 번호, 내가 쓴 글의 지우기 열쇠 ---------- */
+  /* ---------- 이 기기에 남기는 것: 별명, 번호, 내가 쓴 글의 지우기 열쇠 ---------- */
   const KEY = 'countdown-talk';
   const me = { name: '', who: random(6), mine: {} };
   try { Object.assign(me, JSON.parse(localStorage.getItem(KEY))); } catch {}
@@ -78,7 +78,7 @@ function createTalk(box, { real, admin }) {
 
   /* ---------- 화면 ---------- */
   box.innerHTML = `
-    <div class="top"><h2>개발자에게 한마디</h2><input id="nick" type="text" maxlength="12" autocomplete="off" aria-label="이름(선택)" placeholder="이름(선택)"><button type="button" class="close">닫기</button></div>
+    <div class="top"><h2>개발자에게 한마디</h2><input id="nick" type="text" maxlength="12" autocomplete="off" aria-label="별명(선택)" placeholder="별명(선택)"><button type="button" class="close">닫기</button></div>
     <ol class="list" role="log" aria-label="댓글 목록"></ol>
     <form>
       <p class="answer" hidden><span></span><button type="button">취소</button></p>
@@ -87,7 +87,7 @@ function createTalk(box, { real, admin }) {
     </form>`;
   const list = box.querySelector('.list'), form = box.querySelector('form'), nick = box.querySelector('#nick'), say = box.querySelector('#say');
   const note = box.querySelector('.note'), answer = box.querySelector('.answer'), submit = box.querySelector('[type=submit]');
-  const about = make('li', 'about', '여기 남긴 글은 누구나 볼 수 있어요. 이름, 연락처, 링크는 적지 마세요. 지운 글과 기기 종류(휴대폰, 컴퓨터)는 관리 기록에 남아요.');
+  const about = make('li', 'about', '여기 남긴 글은 누구나 볼 수 있어요. 본명, 연락처, 링크는 적지 마세요. 지운 글과 기기 종류(휴대폰, 컴퓨터)는 관리 기록에 남아요.');
   const empty = make('li', 'about', '불러오는 중이에요');
   list.append(about, empty);
   if (admin) { nick.value = '은율'; nick.disabled = true; } else nick.value = me.name;
@@ -151,7 +151,7 @@ function createTalk(box, { real, admin }) {
     const text = say.value.trim().replace(/\s+/g, ' ');
     if (!text || submit.disabled) return;
     if (!admin) {
-      if (TITLE.test(me.name) || BAD.test(me.name)) return tell('이 이름은 쓸 수 없어요');
+      if (TITLE.test(me.name) || BAD.test(me.name)) return tell('이 별명은 쓸 수 없어요');
       if (BAD.test(text)) return tell('쓸 수 없는 말이 들어 있어요');
       if (LINK.test(text)) return tell('링크와 전화번호는 남길 수 없어요');
     }
