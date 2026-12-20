@@ -8,9 +8,9 @@ function createTalk(box, { real, admin }) {
   const BAD = /시발|씨발|씨빨|씹새|병신|좆|지랄|니애미|느금|개새끼|ㅅㅂ|ㅂㅅ|ㅄ|fuck/i;
   const LINK = /https?:|www[.]|[.](com|net|org|kr|io|gg|me|xyz)|01[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}/i;
   const TITLE = /은[^가-힣]*율|개[^가-힣]*발[^가-힣]*자|운[^가-힣]*영[^가-힣]*자|관[^가-힣]*리[^가-힣]*자/;
-  // 눈에 안 보이는 글자, 글 방향을 뒤집는 글자, 풀어 쓴 자모. 이름에서는 이모지를 잇는 글자도 뺌
-  const HIDDEN = /[\u0001-\u001f\u007f-\u00a0\u00ad\u034f\u061c\u1100-\u11ff\u17b4\u17b5\u180b-\u180f\u2000-\u200c\u200e\u200f\u2027-\u202f\u205f-\u206f\u2800\u3000\u3164\ua960-\ua97f\ud7b0-\ud7ff\ufeff\uffa0-\uffdc]/g, JOIN = /[\u200d\ufe00-\ufe0f]/g;
-  const clean = s => s.normalize('NFC').replace(/\s+/g, ' ').replace(HIDDEN, '').trim();
+  // 쓸 수 있는 글자(규칙의 목록과 같음). 눈에 안 보이는 글자, 글 방향을 뒤집는 글자는 빼고 보냄
+  const OTHER = /[^ -~\u00a1-\u00ac\u00ae-\u02ff\u0370-\u052f\u0e01-\u0e5b\u1e00-\u1eff\u2010-\u2027\u2030-\u205e\u2070-\u27ff\u2900-\u2fd5\u3001-\u3029\u3030-\u312f\u3131-\u3163\u3165-\u9fff\uac00-\ud7a3\uff01-\uff9f\u{10000}-\u{dffff}\ufe0f]/gu;
+  const clean = s => s.normalize('NFC').replace(/\s+/g, ' ').replace(OTHER, '').trim();
   const random = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const make = (tag, name, text = '') => { const e = document.createElement(tag); if (name) e.className = name; e.textContent = text; return e; };
@@ -19,7 +19,7 @@ function createTalk(box, { real, admin }) {
   const KEY = 'countdown-talk';
   const me = { name: '', who: random(6), mine: {} };
   try { Object.assign(me, JSON.parse(localStorage.getItem(KEY))); } catch {}
-  const nickname = () => clean(me.name).replace(JOIN, '').trim();
+  const nickname = () => clean(me.name).replace(/\ufe0f/g, '');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
   const device = /iPad|Tablet/i.test(navigator.userAgent) ? '태블릿' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? '휴대폰' : '컴퓨터';
 
