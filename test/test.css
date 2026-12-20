@@ -18,5 +18,21 @@ body{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .panel.small{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
 .panel.small :is(p,#jump){margin:0}
 @media(max-width:600px){#jumps button{flex:1 1 30%}#when{flex:1 1 180px}}
+#log{width:min(720px,calc(100vw - 24px));height:min(760px,calc(100% - 24px));padding:0;border:0;border-radius:10px;background:#fff;color:#161d33;font-size:16px}
+#log[open]{display:flex;flex-direction:column}
+#log::backdrop{background:rgb(8 13 36/.6)}
+#log .top{border-bottom:1px solid var(--edge)}
+#log button{padding:0 14px;border:1px solid #aab2c4;background:#fff;color:#161d33;font-size:15px}
+#log button:hover{background:#eff2f8}
+#logNote{margin:0;padding:10px 20px;color:var(--mute);font-size:15px}
+#logList{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0 20px 12px;list-style:none}
+#logList li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:10px 0;border-top:1px solid var(--edge)}
+#logList p{margin:0}
+#logList .meta{padding:0;color:var(--mute);font-variant-numeric:tabular-nums}
+#logList .meta b{color:#161d33}
+#logList .said{grid-column:1;font-weight:500;overflow-wrap:anywhere}
+#logList button{grid-area:1/2/3/3}
+#logList :is(.dev,.me) .said{color:var(--mute)}
+#logList :is(.dev,.me) .state{color:#b3261e;font-weight:600}
 /* 높이가 낮으면(가로로 눕힌 폰) 펼친 패널이 화면을 밀지 않고 위에 덮임 */
 @media(max-height:520px){.panel:not(.small){position:fixed;inset:auto 0 0;z-index:5}}

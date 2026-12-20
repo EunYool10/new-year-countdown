@@ -2,6 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
+@supports(height:100dvh){html,body{height:100dvh}}
 input{-webkit-user-select:text;user-select:text}
 a,canvas{-webkit-user-drag:none}
 body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:17px/1.5 var(--kr)}
@@ -13,23 +14,24 @@ body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:
 .stage{container-type:size;position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 header{grid-area:1/1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:clamp(14px,3.4cqh,30px) 5cqw 0}
 h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
-.now{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
-.now span{display:block}
-.now span+span{font-size:15px}
+.when{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.when span{display:block}
+[data-phase=count] .when span+span{color:var(--gold);font-weight:700}
+[data-phase=happy] .when span+span{font-size:15px}
 .face{grid-area:2/1;display:none;padding:0 5cqw}
 [data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:block}
 [data-phase=final] header{visibility:hidden}
 [data-phase=happy] h1{display:none}
-[data-phase=happy] .now{margin-left:auto}
+[data-phase=happy] .when{margin-left:auto}
 
-.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(19cqw,35cqh,(100cqh - 198px)/.86,290px)/.84 var(--num)}
+.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(19cqw,35cqh,(100cqh - var(--rest,198px))/.86,290px)/.84 var(--num)}
 .unit b,.unit em{display:inline-flex;font-weight:inherit;font-style:normal}
 .unit i{width:.455em;font-style:normal;text-align:center}
 .unit em{margin-left:.16em;font-size:.36em;color:var(--gold)}
 .unit small{display:block;margin:10px 0 0 .1em;font:600 clamp(15px,2.1cqw,26px)/1.2 var(--kr)}
-.until{margin:clamp(6px,2cqh,18px) 0 0;font-size:clamp(15px,1.5cqw,19px);font-weight:500;word-break:keep-all}
-.until span{display:inline-block}
-.until span+span{margin-left:1em;color:var(--gold);font-weight:700}
+.now{margin:clamp(6px,2cqh,18px) 0 0;font-size:clamp(15px,1.5cqw,19px);font-weight:500;font-variant-numeric:tabular-nums;word-break:keep-all}
+.now span{display:inline-block}
+.now span+span{margin-left:1em;font-size:15px}
 
 .final{align-self:center;justify-self:center}
 .final b{display:block;font:700 min(70cqw,74cqh)/.8 var(--num)}
@@ -61,14 +63,27 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
   .final b{font-size:min(92cqw,60cqh)}
 }
 
-/* 아주 낮은 화면: 동기화 줄을 빼고 다짐은 한 줄로 */
+/* 아주 낮은 화면: 머리말은 한 줄만, 다짐도 한 줄로 */
 @container (max-height:300px){
-  .now span+span{display:none}
+  .when span+span{display:none}
   .happy.vowed{--x:78px}
   .happy .vow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
-.tools{grid-area:3/1;display:flex;flex-wrap:wrap;gap:8px;padding:0 5cqw max(19px,env(safe-area-inset-bottom))}
+/* 칸을 열어 남은 자리가 얼마 안 될 때(폰에서 자판이 올라온 때): 제목과 시계만, 그보다 낮으면 비움 */
+@container (max-height:200px){
+  .now,.when,.credit{display:none!important}
+  header{padding-top:8px}
+  .clock{flex-wrap:nowrap;font-size:min(17cqw,(100cqh - 80px)/.9)}
+  .clock .days{flex:none;display:block;font-size:1em;line-height:inherit}
+  .days small{margin:10px 0 0 .1em;font-size:clamp(15px,2.1cqw,26px)}
+}
+@container (max-height:135px){:is(header,.face){visibility:hidden}}
+
+.tools{grid-area:3/1;display:flex;flex-wrap:wrap;gap:8px;padding:0 5cqw max(19px,env(safe-area-inset-bottom));transition:opacity .25s}
+/* 가만히 있으면 단추를 숨김(키보드와 화면 낭독기로는 그대로 닿음) */
+.idle .tools{opacity:0}
+:is(.idle,.waking) .tools{pointer-events:none}
 [data-phase=final] :is(.tools,.credit){visibility:hidden}
 /* 단추와 같은 바탕이라 낮의 흰 눈밭에서도 밤에도 또렷함 */
 .credit{position:absolute;right:5cqw;bottom:max(19px,env(safe-area-inset-bottom));margin:0;padding:0 16px;border-radius:8px;background:var(--deep);color:#fff;font-size:16px;font-weight:600;line-height:44px}
@@ -82,13 +97,21 @@ button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor
 .tools button:is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:var(--deep)}
 :is(button,input,select):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
 /* 좁은 화면에서는 단추 줄에 자리가 없어 제목 옆으로 */
-@container (max-width:560px){.credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:30px}.now,[data-phase=happy] .now{margin-left:0;text-align:left}.until span+span{margin-left:0}.until span{display:block}}
-@container (max-width:380px){.now span+span{font-size:13px}.tools{gap:6px}.tools button{padding:0 11px;font-size:15px}}
+@container (max-width:560px){
+  .credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:30px}
+  .when,[data-phase=happy] .when{margin-left:0;text-align:left}
+  /* 폰에서는 동기화 문구를 빼고(자세히에 있음) 단추는 같은 너비로 한 줄 */
+  .now span+span,[data-phase=happy] .when span+span{display:none}
+  .tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .tools button{min-height:48px;padding:0 2px;font-size:15px;line-height:1.2;word-break:keep-all}
+}
 
 /* 자세히 */
-#drawer{position:absolute;inset:0 0 0 auto;width:min(400px,100%);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#161d33;font-size:16px}
-#drawer .top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 20px;background:#fff;border-bottom:1px solid var(--edge)}
-#drawer h2{margin:0;font-size:20px;line-height:1.3}
+#drawer,#talk{position:absolute;inset:0 0 0 auto;width:min(400px,50%)}
+#drawer{overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#161d33;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 20px}
+#drawer .top{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1px solid var(--edge)}
+.top h2{margin:0;font-size:20px;line-height:1.3}
 #drawer section{padding:18px 20px;border-bottom:1px solid var(--edge)}
 #drawer section:last-child{border:0;padding-bottom:28px}
 #drawer h3{margin:0 0 8px;font-size:16px;font-weight:700}
@@ -125,10 +148,55 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 #leave div{display:flex;gap:8px}
 #leave button{flex:1;border:1px solid #aab2c4;background:#fff;color:#161d33}
 #leaveYes#leaveYes{border-color:var(--deep);background:var(--deep);color:#fff}
-@media(pointer:coarse){.keys{display:none}}
-@media(min-width:1000px){.open .stage{right:400px}}
-@media(max-width:640px){#drawer{inset:auto 0 0;width:100%;height:72%;border-top:1px solid var(--edge)}}
 
-/* 전체 화면에서 가만히 있으면 단추와 커서를 숨김 */
-.idle{cursor:none}
-.idle :is(.tools,.credit,.panel){visibility:hidden}
+/* 댓글: 풍경이 비치는 어두운 칸에 말풍선 */
+#talk{display:flex;flex-direction:column;background:rgb(9 15 40/.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font-size:16px}
+#talk h2{flex:1;font-size:18px;white-space:nowrap}
+#talk input{height:40px;padding:0 12px;border:0;border-radius:10px;background:rgb(255 255 255/.14);color:#fff;font:500 16px/1.2 var(--kr)}
+#talk input::placeholder{color:#b9c2da;opacity:1}
+#nick{width:116px}
+#say:focus-visible{outline-width:2px}
+.top .close{min-height:40px;padding:0 13px}
+#talk .close{border:0;background:rgb(255 255 255/.14);color:#fff}
+.list{flex:1;scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.35) transparent;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:26px 20px 10px;list-style:none;-webkit-mask-image:linear-gradient(transparent,#000 30px);mask-image:linear-gradient(transparent,#000 30px)}
+.list li:first-child{margin-top:auto}
+.list p{margin:0}
+.about{color:#b9c2da;font-size:14px;line-height:1.5;word-break:keep-all}
+.bubble{width:fit-content;max-width:100%;padding:11px 16px;border-radius:20px 20px 20px 5px;background:rgb(255 255 255/.16);font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.dev .bubble{background:#26407c}
+.gone .bubble{background:rgb(255 255 255/.09);color:#aab3cb;font-size:15px;font-style:italic;font-weight:500}
+.quote{display:block;overflow:hidden;margin-bottom:4px;color:#c8d0e4;font-size:14px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;padding-left:8px;color:#b9c2da;font-size:14px;font-weight:500}
+.meta b{font-weight:600}
+.dev .meta b{color:var(--gold)}
+.meta button{min-height:34px;padding:0 2px;border:0;background:none;color:#dde3f2;font-size:14px}
+.meta button:hover{text-decoration:underline}
+#talk form{padding:6px 16px max(16px,env(safe-area-inset-bottom))}
+#talk form div{display:flex;gap:8px}
+#talk form #say{flex:1;height:50px;padding:0 16px;border-radius:16px;background:#f3f6fb;color:#161d33}
+#talk form #say::placeholder{color:#5f6a82}
+#talk [type=submit]{flex:none;min-height:50px;padding:0 18px;border:0;border-radius:16px;background:#dfe7f8;color:var(--deep)}
+#talk [type=submit]:hover{background:#fff}
+#talk [type=submit]:disabled{opacity:.55}
+.answer{display:flex;align-items:center;gap:10px;margin:0 4px 4px;font-size:14px;color:#dde3f2}
+.answer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.answer button{min-height:34px;padding:0 4px;border:0;background:none;color:#fff;font-size:14px}
+.note{margin:0 4px 6px;color:#ffd0b8;font-size:15px}
+.note:empty{display:none}
+
+@media(pointer:coarse){.keys{display:none}}
+@media(min-width:641px){.open .stage{right:min(400px,50%)}}
+/* 폰: 아래에서 올라오고, 시계는 남은 위쪽에 맞춰 작아져 계속 보임 */
+@media(max-width:640px){
+  #app{--up:min(100% - var(--kb,0px),max(62%,300px))}
+  #drawer,#talk{inset:auto 0 var(--kb,0px);width:100%;height:var(--up);border-radius:16px 16px 0 0}
+  .open .stage{bottom:calc(var(--up) + var(--kb,0px))}
+  .open .stage{--rest:140px}
+  .open .tools{display:none!important}
+}
+
+@media(max-width:350px){.top{padding-left:16px}#talk h2{font-size:16px}#talk #nick{width:88px;padding:0 8px}}
+
+/* 전체 화면에서 가만히 있으면 커서와 나머지도 숨김 */
+:root:fullscreen .idle{cursor:none}
+:root:fullscreen .idle :is(.credit,.panel){visibility:hidden}

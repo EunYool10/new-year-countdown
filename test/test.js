@@ -1,5 +1,6 @@
 // 테스트 페이지: 비밀번호를 맞히면 시계를 원하는 때로 옮겨 볼 수 있습니다.
 // 비밀번호는 소스에 적지 않고, 되돌릴 수 없는 값(PBKDF2)만 비교합니다.
+// 같은 계산의 뒤쪽 절반은 댓글 관리 열쇠로 씁니다. 앞쪽 절반만 공개되어 있어 열쇠를 알아낼 수 없습니다.
 {
   const $ = id => document.getElementById(id);
   const two = n => String(n).padStart(2, '0');
@@ -9,14 +10,15 @@
   async function check(pass) {
     const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
     const salt = Uint8Array.from(LOCK.salt.match(/../g), x => parseInt(x, 16));
-    return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: LOCK.rounds }, raw, 256)) === LOCK.hash;
+    const bits = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: LOCK.rounds }, raw, 512));
+    return bits.startsWith(LOCK.hash) ? 'z' + bits.slice(64) : '';   // 맞으면 관리 열쇠
   }
 
-  function open() {
+  function open(admin) {
     $('gate').remove();
     $('app').hidden = $('panel').hidden = false;
     let shift = 0;
-    const app = startCountdown({ shift: () => shift });
+    const app = startCountdown({ shift: () => shift, admin });
     const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
     const soon = app.seoul(app.real()).getUTCFullYear() + 1, pick = $('pick');
     for (let y = soon; y <= YEARS.to; y++) pick.add(new Option(`${y}년 ${yearInfo(y).short}`, y));
@@ -55,15 +57,42 @@
     };
     $('fold').onclick = () => { $('fold').textContent = $('panel').classList.toggle('small') ? '펴기' : '접기'; };
     if (innerHeight <= 520) $('fold').click();
+
+    /* 댓글 기록: 숨긴 글과 쓴 사람이 지운 글까지 */
+    const make = (tag, name, text = '') => { const e = document.createElement(tag); if (name) e.className = name; e.textContent = text; return e; };
+    const STATE = { '': '보임', dev: '숨김', me: '쓴 사람이 지움' };
+    let stop = null;
+    function draw(rows) {
+      $('logNote').textContent = rows.length ? `최근 ${rows.length}개, 숨긴 글 ${rows.filter(r => r.gone === 'dev').length}개, 쓴 사람이 지운 글 ${rows.filter(r => r.gone === 'me').length}개` : '아직 댓글이 없어요';
+      $('logList').replaceChildren(...rows.map(r => {
+        const li = make('li', r.gone), meta = make('p', 'meta');
+        meta.append(make('b', '', r.name), make('span', '', stamp(r.at).join(' ')), make('span', '', r.device), make('span', '', `번호 ${r.who}`), make('span', 'state', STATE[r.gone]));
+        li.append(meta, make('p', 'said', r.text));
+        if (r.gone !== 'me' && r.shown) {
+          const b = make('button', '', r.gone ? '되돌리기' : '숨기기');
+          b.type = 'button';
+          b.onclick = async () => {
+            b.disabled = true;
+            try { await (r.gone ? app.talk.restore(r) : app.talk.hide(r)); } catch { b.disabled = false; $('logNote').textContent = '바꾸지 못했어요. 다시 해 보세요'; }
+          };
+          li.append(b);
+        }
+        return li;
+      }));
+    }
+    $('logOpen').onclick = () => { $('logNote').textContent = '불러오는 중이에요'; $('log').showModal(); stop = app.talk.records(draw); };
+    $('logClose').onclick = () => $('log').close();
+    $('log').onclose = () => { stop?.(); stop = null; };
   }
 
   $('gate').onsubmit = async e => {
     e.preventDefault();
     const pass = $('pass').value.trim();
     $('wrong').textContent = '확인하는 중이에요';
-    if (await check(pass).catch(() => false)) {
+    const admin = await check(pass).catch(() => '');
+    if (admin) {
       try { sessionStorage.setItem(KEY, pass); } catch {}   // 이 탭을 닫으면 지워짐
-      open();
+      open(admin);
     } else {
       $('wrong').textContent = '비밀번호가 맞지 않아요';
       $('pass').select();
@@ -71,5 +100,5 @@
   };
   let saved = null;
   try { saved = sessionStorage.getItem(KEY); } catch {}
-  if (saved) check(saved).then(ok => { if (ok) open(); });
+  if (saved) check(saved).then(admin => { if (admin) open(admin); });
 }

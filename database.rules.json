@@ -1,0 +1,56 @@
+{
+  // 댓글 저장소 규칙. 읽기와 쓰기는 여기 적은 것만 됩니다.
+  // comments: 누구나 보는 댓글   log: 관리 기록(관리 열쇠가 있어야 읽음)
+  // own: 쓴 사람만 아는 지우기 열쇠   acts: 숨기기·지우기를 할 때 내는 열쇠(아무도 못 읽음, 한 번만 씀)
+  // last: 마지막 댓글 시각(연달아 쏟아지는 글을 막음)   closed: true면 새 댓글을 받지 않음
+  // 정규식에서 여러 낱말을 |로 나열할 때는 꼭 괄호로 묶어야 글 가운데 있는 말도 걸립니다.
+  "rules": {
+    "comments": {
+      ".read": "query.limitToLast <= 500",
+      ".indexOn": ["at"],
+      "$id": {
+        ".write": "newData.exists() && $id.matches(/^[a-z0-9]{14,24}$/) && ((!data.exists() && !newData.hasChild('act') && !newData.hasChild('dev') && newData.hasChild('text') && root.child('closed').val() !== true && (!root.child('last').exists() || root.child('last').val() < now - 500) && newData.parent().parent().child('last').val() === now && newData.parent().parent().child('log/' + $id + '/text').val() === newData.child('text').val() && newData.parent().parent().child('log/' + $id + '/name').val() === newData.child('name').val()) || (newData.child('act').isString() && !root.child('acts/' + newData.child('act').val()).exists() && ((root.child('secret/admin').isString() && newData.parent().parent().child('acts/' + newData.child('act').val() + '/key').val() === root.child('secret/admin').val()) || (root.child('own/' + $id).isString() && data.hasChild('text') && newData.child('gone').val() === 'me' && newData.parent().parent().child('acts/' + newData.child('act').val() + '/key').val() === root.child('own/' + $id).val()))))",
+        ".validate": "newData.hasChildren(['name', 'at']) && newData.hasChild('text') !== newData.hasChild('gone')",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().matches(/^[^ ]/) && (newData.parent().hasChild('dev') || !newData.val().matches(/(은율|개발자|운영자|관리자|시발|씨발|씨빨|씹새|병신|좆|지랄|니애미|느금|개새끼|ㅅㅂ|ㅂㅅ|ㅄ|fuck)/i))" },
+        "text": { ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^[^ ]/) && (newData.parent().hasChild('dev') || !newData.val().matches(/(https?:|www[.]|[.](com|net|org|kr|io|gg|me|xyz)|01[016789][- .]?[0-9][0-9][0-9][0-9]?[- .]?[0-9][0-9][0-9][0-9]|시발|씨발|씨빨|씹새|병신|좆|지랄|니애미|느금|개새끼|ㅅㅂ|ㅂㅅ|ㅄ|fuck)/i))" },
+        "at": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)" },
+        "re": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{14,24}$/) && root.child('comments/' + newData.val()).exists()" },
+        "dev": { ".validate": "newData.val() === true" },
+        "gone": { ".validate": "newData.val() === 'dev' || newData.val() === 'me'" },
+        "act": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{16}$/)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "log": {
+      ".read": "root.child('secret/admin').isString() && query.orderByKey && query.endAt === root.child('secret/admin').val() && query.limitToLast <= 500",
+      "$id": {
+        ".write": "!data.exists() && newData.exists() && !root.child('comments/' + $id).exists() && newData.parent().parent().child('comments/' + $id).exists()",
+        ".validate": "newData.hasChildren(['name', 'text', 'at', 'who', 'device'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "text": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "at": { ".validate": "newData.val() === now" },
+        "who": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{6}$/)" },
+        "device": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "$other": { ".validate": false }
+      }
+    },
+    "own": {
+      "$id": {
+        ".write": "!data.exists() && !root.child('comments/' + $id).exists() && newData.parent().parent().child('comments/' + $id).exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{32}$/)"
+      }
+    },
+    "acts": {
+      "$act": {
+        ".write": "!data.exists() && newData.child('key').isString() && newData.child('id').isString() && (newData.child('key').val() === root.child('secret/admin').val() || newData.child('key').val() === root.child('own/' + newData.child('id').val()).val())",
+        ".validate": "newData.hasChildren(['key', 'id'])",
+        "key": { ".validate": "newData.val().length <= 80" },
+        "id": { ".validate": "newData.val().matches(/^[a-z0-9]{14,24}$/)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "last": {
+      ".write": "newData.val() === now && (!data.exists() || data.val() < now - 500)"
+    }
+  }
+}
