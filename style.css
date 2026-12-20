@@ -1,4 +1,4 @@
-:root{color-scheme:light;--deep:#0d1535;--edge:#d9dee8;--mute:#5b6478;--gold:#ffcf5c;--kr:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--num:"Barlow Condensed","Arial Narrow",sans-serif}
+:root{color-scheme:light;--deep:#0d1535;--edge:#d9dee8;--mute:#5b6478;--edge3:inset 0 1px 0 rgb(255 255 255/.14),0 3px 0 #050919;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5.4C1 3.6 4 3.4 7 2.4 12 .4 17 0 22 1.2c4 1 7 .8 11 2 3 .9 6 1 7 2.6-2 1.4-5 .4-7 1.2-2 1-4-.6-7-.2-3 .5-4 1.4-7 .9-4-.7-6-.9-9-.3C6 8 2 7 0 5.4z'/%3E%3C/svg%3E");--gold:#ffcf5c;--kr:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--num:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -24,7 +24,9 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 [data-phase=happy] h1{display:none}
 [data-phase=happy] .when{margin-left:auto}
 
-.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(19cqw,35cqh,(100cqh - var(--rest,198px))/.86,290px)/.84 var(--num)}
+.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(var(--per,19cqw),35cqh,(100cqh - var(--rest,198px))/.86,290px)/.84 var(--num)}
+.clock.long{--per:17.2cqw}   /* 남은 날이 세 자리일 때 */
+.unit{flex:none;white-space:nowrap}
 .unit b,.unit em{display:inline-flex;font-weight:inherit;font-style:normal}
 .unit i{width:.455em;font-style:normal;text-align:center}
 .unit em{margin-left:.16em;font-size:.36em;color:var(--gold)}
@@ -86,25 +88,47 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 :is(.idle,.waking) .tools{pointer-events:none}
 [data-phase=final] :is(.tools,.credit){visibility:hidden}
 /* 단추와 같은 바탕이라 낮의 흰 눈밭에서도 밤에도 또렷함 */
-.credit{position:absolute;right:5cqw;bottom:max(19px,env(safe-area-inset-bottom));margin:0;padding:0 16px;border-radius:8px;background:var(--deep);color:#fff;font-size:16px;font-weight:600;line-height:44px}
+.credit{position:absolute;right:5cqw;bottom:max(19px,env(safe-area-inset-bottom));margin:0;padding:0 14px;border-radius:9px;background:var(--deep);box-shadow:var(--edge3);color:#fff;font-size:16px;font-weight:600;line-height:46px}
 .credit a{color:var(--gold)}
+.credit .icon{width:15px;height:15px;margin:0 0 -2px 2px;stroke-width:2.6}
 #drawer a{color:#1b5c96}
 a{color:inherit;text-decoration:none;border-bottom:1.5px solid}
 a:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
 button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor:pointer}
-.tools button{padding:0 16px;border:0;background:var(--deep);color:#fff}
-.tools button:hover{background:#26315f}
-.tools button:is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:var(--deep)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.icon{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 아래 단추: 눈밭에 세운 나무판처럼 두께가 있고, 누르면 들어감. 위에는 눈이 조금 쌓임 */
+.tools button{position:relative;min-height:46px;padding:0 13px;border:0;border-radius:9px;background:var(--deep);box-shadow:var(--edge3);color:#fff;transition:transform .08s,box-shadow .08s,background .15s}
+.tools .icon{color:var(--gold)}
+#share{min-width:103px}
+#chat{margin-left:12px}
+.tools button::before{content:"";position:absolute;top:-4px;left:7px;width:34px;height:8px;background:var(--snow,#a3afd4);-webkit-mask:var(--drift) 0 0/100% 100%;mask:var(--drift) 0 0/100% 100%}
+.tools button:nth-child(2)::before{left:auto;right:9px;width:26px;transform:scaleX(-1)}
+.tools button:nth-child(3)::before{left:38%;width:40px}
+.tools button:nth-child(4)::before{left:auto;right:6px;width:32px}
+.tools button:nth-child(5)::before{left:10px;width:28px;transform:scaleX(-1)}
+.tools button:hover{background:#1d2956}
+.tools button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 0 0 #050919}
+.tools button:is([aria-pressed=true],[aria-expanded=true]){background:#fff;box-shadow:0 3px 0 #aab6d3;color:var(--deep)}
+.tools button:is([aria-pressed=true],[aria-expanded=true]) .icon{color:inherit}
+.tools button:is([aria-pressed=true],[aria-expanded=true]):active{box-shadow:0 0 0 #aab6d3}
 :is(button,input,select):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
 /* 좁은 화면에서는 단추 줄에 자리가 없어 제목 옆으로 */
-@container (max-width:560px){
-  .credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:30px}
-  .when,[data-phase=happy] .when{margin-left:0;text-align:left}
+@container (max-width:800px){.tools{gap:6px}.tools button{gap:5px;padding:0 9px}.tools #share{min-width:0}.tools #chat{margin:0}}
+@container (max-width:660px){
+  .credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:31px}
+  .when,[data-phase=happy] .when{flex-basis:100%;margin-left:0;text-align:left}
   /* 폰에서는 동기화 문구를 빼고(자세히에 있음) 단추는 같은 너비로 한 줄 */
   .now span+span,[data-phase=happy] .when span+span{display:none}
   .tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-  .tools button{min-height:48px;padding:0 2px;font-size:15px;line-height:1.2;word-break:keep-all}
+  .tools button{flex-direction:column;gap:5px;min-width:0;min-height:60px;margin:0;padding:3px 0 0;font-size:14px;white-space:nowrap}
+  .tools :is(#share,#chat){min-width:0;margin:0}
+  .tools .icon{width:22px;height:22px}
 }
+@container (max-width:335px){.tools{gap:4px}.tools button{font-size:13px;letter-spacing:-.03em}}
+/* 낮은 화면(눕힌 폰의 반쪽)에서는 그림을 빼고 얇게 */
+@container (max-width:660px) and (max-height:430px){.tools .icon{display:none}.tools button{min-height:44px;padding:0}}
 
 /* 자세히 */
 #drawer,#talk{position:absolute;inset:0 0 0 auto;width:min(400px,50%)}
@@ -117,7 +141,14 @@ button,select{min-height:44px;border-radius:8px;font:600 16px/1 var(--kr);cursor
 #drawer h3{margin:0 0 8px;font-size:16px;font-weight:700}
 #drawer button{padding:0 16px;border:1px solid #aab2c4;background:#fff;color:#161d33}
 #drawer button:hover{background:#eff2f8}
+#drawer button:active{background:#e0e6f1}
+#drawer .icon{width:18px;height:18px;color:#22639b}
 #drawer section>button{width:100%;margin-top:10px}
+.links{margin:0 0 4px;padding:0;list-style:none}
+.links li{border-bottom:1px solid #e8ecf3}
+#drawer .links a{display:block;padding:11px 0;border:0}
+#drawer .links a:hover{text-decoration:underline}
+.about a{color:#fff}
 dl{margin:0}
 dl div,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:34px}
 .row{min-height:48px}
@@ -156,8 +187,11 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 #talk input::placeholder{color:#b9c2da;opacity:1}
 #nick{width:116px}
 #say:focus-visible{outline-width:2px}
-.top .close{min-height:40px;padding:0 13px}
-#talk .close{border:0;background:rgb(255 255 255/.14);color:#fff}
+.top .close{flex:none;gap:5px;min-height:40px;padding:0 13px 0 9px}
+.top .close .icon{width:18px;height:18px}
+#talk .close{border:0;border-radius:10px;background:rgb(255 255 255/.14);color:#fff}
+#talk .close:hover{background:rgb(255 255 255/.24)}
+#talk .close:active{background:rgb(255 255 255/.1)}
 .list{flex:1;scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.35) transparent;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:26px 20px 10px;list-style:none;-webkit-mask-image:linear-gradient(transparent,#000 30px);mask-image:linear-gradient(transparent,#000 30px)}
 .list li:first-child{margin-top:auto}
 .list p{margin:0}
@@ -169,22 +203,29 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 .meta{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;padding-left:8px;color:#b9c2da;font-size:14px;font-weight:500}
 .meta b{font-weight:600}
 .dev .meta b{color:var(--gold)}
-.meta button{min-height:34px;padding:0 2px;border:0;background:none;color:#dde3f2;font-size:14px}
-.meta button:hover{text-decoration:underline}
+.meta{column-gap:4px}
+.meta time{margin:0 2px 0 6px}
+.meta button{gap:4px;min-height:32px;padding:0 8px;border:0;border-radius:8px;background:none;color:#dde3f2;font-size:14px}
+.meta .icon{width:15px;height:15px;stroke-width:2.3}
+.meta button:hover{background:rgb(255 255 255/.14);color:#fff}
+.meta button[data-sure]{background:#8e2f2a;color:#fff}
 #talk form{padding:6px 16px max(16px,env(safe-area-inset-bottom))}
 #talk form div{display:flex;gap:8px}
 #talk form #say{flex:1;height:50px;padding:0 16px;border-radius:16px;background:#f3f6fb;color:#161d33}
 #talk form #say::placeholder{color:#5f6a82}
-#talk [type=submit]{flex:none;min-height:50px;padding:0 18px;border:0;border-radius:16px;background:#dfe7f8;color:var(--deep)}
-#talk [type=submit]:hover{background:#fff}
-#talk [type=submit]:disabled{opacity:.55}
+#talk [type=submit]{flex:none;min-width:106px;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:rgb(255 255 255/.2);color:#dde3f2;transition:background .15s,color .15s}
+#talk [type=submit].ready{background:var(--gold);color:var(--deep)}
+#talk [type=submit].ready:hover{background:#fff}
+#talk [type=submit]:active{transform:translateY(2px)}
+#talk [type=submit]:disabled{cursor:default}
 .answer{display:flex;align-items:center;gap:10px;margin:0 4px 4px;font-size:14px;color:#dde3f2}
 .answer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.answer button{min-height:34px;padding:0 4px;border:0;background:none;color:#fff;font-size:14px}
+.answer button{gap:3px;min-height:34px;padding:0 8px;border:0;background:none;color:#fff;font-size:14px}
+.answer .icon{width:15px;height:15px}
+.answer button:hover{background:rgb(255 255 255/.14)}
 .note{margin:0 4px 6px;color:#ffd0b8;font-size:15px}
 .note:empty{display:none}
 
-@media(pointer:coarse){.keys{display:none}}
 @media(min-width:641px){.open .stage{right:min(400px,50%)}}
 /* 폰: 아래에서 올라오고, 시계는 남은 위쪽에 맞춰 작아져 계속 보임 */
 @media(max-width:640px){

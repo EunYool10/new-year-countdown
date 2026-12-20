@@ -321,6 +321,7 @@ function createScene(canvas) {
   return {
     bodies,
     get color() { return pal.sky; },
+    get snow() { return mix(pal.bank, '#ffffff', .4); },   // 단추 위에 쌓인 눈
     set onpop(f) { onpop = f; },
     time(t) { time = t; if (W && Math.abs(t - drawnAt) > 20000) paint(); },
     look(o) {   // { year, mode, snowing, left, happy, partyStart }

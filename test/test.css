@@ -31,7 +31,11 @@ body{display:grid;grid-template-rows:minmax(0,1fr) auto}
 #logList .meta{padding:0;color:var(--mute);font-variant-numeric:tabular-nums}
 #logList .meta b{color:#161d33}
 #logList .said{grid-column:1;font-weight:500;overflow-wrap:anywhere}
-#logList button{grid-area:1/2/3/3}
+#logList .acts{grid-area:1/2/3/3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#log .icon{width:17px;height:17px}
+#logList .wipe{color:#a1261d}
+#logList [data-sure]{background:#a1261d;color:#fff}
+@media(max-width:560px){#logList li{grid-template-columns:minmax(0,1fr)}#logList .acts{grid-area:auto;justify-content:flex-start;margin-top:6px}}
 #logList :is(.dev,.me) .said{color:var(--mute)}
 #logList :is(.dev,.me) .state{color:#b3261e;font-weight:600}
 /* 높이가 낮으면(가로로 눕힌 폰) 펼친 패널이 화면을 밀지 않고 위에 덮임 */

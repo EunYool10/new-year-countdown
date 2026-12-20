@@ -60,7 +60,7 @@
 
 내가 쓴 글은 쓴 브라우저에서 댓글창의 **지우기**로 지워요. 운영자가 보는 기록에서 지우는 요청과, 쓴 브라우저가 아니라서 지우지 못하는 글은 [비공개 신고](https://github.com/EunYool10/new-year-countdown/security/advisories/new)에서 받아요. 쓴 시각과 글 내용을 적으면 돼요.
 
-저장하는 정보는 [README](README.md#저장하는-정보)에 있어요.
+저장하는 정보와 지우는 방법은 [개인정보 처리방침](https://eunyool10.github.io/new-year-countdown/privacy.html)에 있어요.
 
 ## 허용하지 않는 시험
 

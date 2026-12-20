@@ -65,21 +65,33 @@
     function draw(rows) {
       $('logNote').textContent = rows.length ? `최근 ${rows.length}개, 숨긴 글 ${rows.filter(r => r.gone === 'dev').length}개, 쓴 사람이 지운 글 ${rows.filter(r => r.gone === 'me').length}개` : '아직 댓글이 없어요';
       $('logList').replaceChildren(...rows.map(r => {
-        const li = make('li', r.gone), meta = make('p', 'meta');
+        const li = make('li', r.gone), meta = make('p', 'meta'), acts = make('div', 'acts');
         meta.append(make('b', '', r.name), make('span', '', stamp(r.at).join(' ')), make('span', '', r.device), make('span', '', `번호 ${r.who}`), make('span', 'state', STATE[r.gone]));
         li.append(meta, make('p', 'said', r.text));
         if (r.gone !== 'me' && r.shown) {
-          const b = make('button', '', r.gone ? '되돌리기' : '숨기기');
-          b.type = 'button';
+          const b = make('button');
+          b.type = 'button'; dress(b, r.gone ? 'sync' : 'hide', r.gone ? '되돌리기' : '숨기기');
           b.onclick = async () => {
             b.disabled = true;
             try { await (r.gone ? app.talk.restore(r) : app.talk.hide(r)); } catch { b.disabled = false; $('logNote').textContent = '바꾸지 못했어요. 다시 해 보세요'; }
           };
-          li.append(b);
+          acts.append(b);
         }
+        if (r.shown) {   // 지워 달라는 요청을 받았을 때: 되돌릴 수 없어서 두 번 눌러야 함
+          const b = make('button', 'wipe');
+          b.type = 'button'; dress(b, 'erase', '완전히 지우기');
+          b.onclick = async () => {
+            if (!b.dataset.sure) { b.dataset.sure = 1; dress(b, 'erase', '한 번 더 누르기'); setTimeout(() => { delete b.dataset.sure; dress(b, 'erase', '완전히 지우기'); }, 3000); return; }
+            b.disabled = true;
+            try { await app.talk.erase(r); } catch { b.disabled = false; $('logNote').textContent = '지우지 못했어요. 다시 해 보세요'; }
+          };
+          acts.append(b);
+        }
+        li.append(acts);
         return li;
       }));
     }
+    dress($('logClose'), 'close', '닫기');
     $('logOpen').onclick = () => { $('logNote').textContent = '불러오는 중이에요'; $('log').showModal(); stop = app.talk.records(draw); };
     $('logClose').onclick = () => $('log').close();
     $('log').onclose = () => { stop?.(); stop = null; };

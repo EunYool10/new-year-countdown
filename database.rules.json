@@ -24,7 +24,8 @@
     "log": {
       ".read": "root.child('secret/admin').isString() && query.orderByKey && query.endAt === root.child('secret/admin').val() && query.limitToLast <= 500",
       "$id": {
-        ".write": "!data.exists() && newData.exists() && !root.child('comments/' + $id).exists() && newData.parent().parent().child('comments/' + $id).exists()",
+        // 새 댓글과 함께 한 번만 쓰고, 지우는 것은 관리 열쇠를 낼 때만
+        ".write": "(!data.exists() && newData.exists() && !root.child('comments/' + $id).exists() && newData.parent().parent().child('comments/' + $id).exists()) || (data.exists() && !newData.exists() && root.child('secret/admin').isString() && newData.parent().parent().child('comments/' + $id + '/act').isString() && !root.child('acts/' + newData.parent().parent().child('comments/' + $id + '/act').val()).exists() && newData.parent().parent().child('acts/' + newData.parent().parent().child('comments/' + $id + '/act').val() + '/key').val() === root.child('secret/admin').val())",
         ".validate": "newData.hasChildren(['name', 'text', 'at', 'who', 'device'])",
         "name": { ".validate": "newData.isString() && newData.val().length <= 12" },
         "text": { ".validate": "newData.isString() && newData.val().length <= 200" },

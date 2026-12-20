@@ -78,16 +78,18 @@ function createTalk(box, { real, admin }) {
 
   /* ---------- 화면 ---------- */
   box.innerHTML = `
-    <div class="top"><h2>개발자에게 한마디</h2><input id="nick" type="text" maxlength="12" autocomplete="off" aria-label="별명(선택)" placeholder="별명(선택)"><button type="button" class="close">닫기</button></div>
+    <div class="top"><h2>개발자에게 한마디</h2><input id="nick" type="text" maxlength="12" autocomplete="off" aria-label="별명(선택)" placeholder="별명(선택)"><button type="button" class="close"></button></div>
     <ol class="list" role="log" aria-label="댓글 목록"></ol>
     <form>
-      <p class="answer" hidden><span></span><button type="button">취소</button></p>
+      <p class="answer" hidden><span></span><button type="button"></button></p>
       <p class="note" role="status"></p>
-      <div><input id="say" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="메시지" placeholder="메시지를 입력하세요"><button type="submit">보내기</button></div>
+      <div><input id="say" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="메시지" placeholder="메시지를 입력하세요"><button type="submit"></button></div>
     </form>`;
   const list = box.querySelector('.list'), form = box.querySelector('form'), nick = box.querySelector('#nick'), say = box.querySelector('#say');
   const note = box.querySelector('.note'), answer = box.querySelector('.answer'), submit = box.querySelector('[type=submit]');
-  const about = make('li', 'about', '여기 남긴 글은 누구나 볼 수 있어요. 본명, 연락처, 링크는 적지 마세요. 지운 글과 기기 종류(휴대폰, 컴퓨터)는 관리 기록에 남아요.');
+  dress(answer.lastElementChild, 'close', '취소'); dress(submit, 'send', '보내기');
+  const about = make('li', 'about');
+  about.innerHTML = '여기 남긴 글은 누구나 볼 수 있어요. 본명, 연락처, 링크는 적지 마세요. 지운 글과 기기 종류(휴대폰, 컴퓨터)는 관리 기록에 남아요. 만 14세 이상만 쓸 수 있고, 글을 남기면 <a href="https://eunyool10.github.io/new-year-countdown/terms.html" target="_blank">이용약관</a>이 적용돼요. <a href="https://eunyool10.github.io/new-year-countdown/privacy.html" target="_blank">개인정보 처리방침</a>';
   const empty = make('li', 'about', '불러오는 중이에요');
   list.append(about, empty);
   if (admin) { nick.value = '은율'; nick.disabled = true; } else nick.value = me.name;
@@ -110,18 +112,18 @@ function createTalk(box, { real, admin }) {
     if (c.gone) return li;
     const meta = make('p', 'meta');
     meta.append(make('b', '', c.name + (c.dev ? ' 개발자' : me.mine[id] ? ' (나)' : '')), make('time', '', ago(c.at)));
-    const button = (text, run) => { const b = make('button', '', text); b.type = 'button'; b.onclick = () => run(b); meta.append(b); };
-    button('답글', () => reply(id));
-    if (admin) button('숨기기', b => sure(b, () => remove(id, c, admin, 'dev')));
-    else if (me.mine[id]) button('지우기', b => sure(b, () => remove(id, c, me.mine[id], 'me')));
+    const button = (face, text, run) => { const b = make('button'); b.type = 'button'; dress(b, face, text); b.onclick = () => run(b); meta.append(b); };
+    button('reply', '답글', () => reply(id));
+    if (admin) button('hide', '숨기기', b => sure(b, () => remove(id, c, admin, 'dev')));
+    else if (me.mine[id]) button('erase', '지우기', b => sure(b, () => remove(id, c, me.mine[id], 'me')));
     li.append(meta);
     return li;
   }
   function sure(b, run) {                          // 두 번 눌러야 지워짐
-    const name = b.textContent;
+    const face = b.innerHTML;
     if (b.dataset.sure) { b.disabled = true; return run().catch(() => { tell('지우지 못했어요. 다시 해 보세요'); b.disabled = false; }); }
-    b.dataset.sure = 1; b.textContent = '한 번 더 누르면 지워져요';
-    setTimeout(() => { delete b.dataset.sure; b.textContent = name; }, 3000);
+    b.dataset.sure = 1; b.querySelector('span').textContent = '한 번 더 누르기';
+    setTimeout(() => { delete b.dataset.sure; b.innerHTML = face; }, 3000);
   }
   function render(data) {
     if (!data) { empty.textContent = '댓글을 불러오지 못했어요. 다시 잇는 중이에요'; empty.hidden = !!rows.size; return; }
@@ -145,6 +147,8 @@ function createTalk(box, { real, admin }) {
   let told = 0;
   function tell(text) { note.textContent = text; clearTimeout(told); if (text) told = setTimeout(() => { note.textContent = ''; }, 5000); }
   answer.lastElementChild.onclick = () => reply('');
+  const ready = () => submit.classList.toggle('ready', !!say.value.trim());   // 쓸 글이 있으면 색이 켜짐
+  say.oninput = ready;
   nick.oninput = () => { me.name = nick.value.trim(); save(); };
   form.onsubmit = async e => {
     e.preventDefault();
@@ -155,13 +159,13 @@ function createTalk(box, { real, admin }) {
       if (BAD.test(text)) return tell('쓸 수 없는 말이 들어 있어요');
       if (LINK.test(text)) return tell('링크와 전화번호는 남길 수 없어요');
     }
-    submit.disabled = true; tell('');
+    submit.disabled = true; dress(submit, 'send', '보내는 중'); tell('');
     try {
       await send(text, replyTo);
-      say.value = ''; reply(''); render(comments); list.scrollTop = list.scrollHeight;
+      say.value = ''; ready(); dress(submit, 'done', '보냈어요'); reply(''); render(comments); list.scrollTop = list.scrollHeight;
       await sleep(1500);
     } catch { tell('남기지 못했어요. 잠시 뒤에 다시 보내 보세요'); }
-    submit.disabled = false;
+    submit.disabled = false; dress(submit, 'send', '보내기');
   };
 
   return {
@@ -182,6 +186,13 @@ function createTalk(box, { real, admin }) {
       return () => { a(); b(); };
     },
     hide: r => remove(r.id, r.shown, admin, 'dev'),
+    // 관리 기록에서까지 지움. 공개 쪽에는 지운 자리만 남음
+    async erase(r) {
+      const act = random(16), body = { name: '익명', at: r.at, gone: r.gone || 'dev', act };
+      if (r.shown.re) body.re = r.shown.re;
+      if (r.shown.dev) body.dev = true;
+      if (!(await patch({ [`acts/${act}`]: { key: admin, id: r.id }, [`comments/${r.id}`]: body, [`log/${r.id}`]: null })).ok) throw new Error('not erased');
+    },
     async restore(r) {
       const act = random(16), body = { name: r.name, text: r.text, at: r.at, act };
       if (r.shown.re) body.re = r.shown.re;
