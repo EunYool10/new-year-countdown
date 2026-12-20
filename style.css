@@ -1,0 +1,55 @@
+:root{color-scheme:dark;--ink:#d6d6dc;--soft:#96969f;--line:#8b8b94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{
+  margin:0;background:#000;color:var(--ink);overflow:hidden;
+  font:17px/1.5 "Pretendard Variable",Pretendard,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+#app{position:relative;height:100%;display:grid;grid-template:auto 1fr auto auto 1.25fr/minmax(0,1fr);text-align:center}
+#app[data-ready="0"]>*{visibility:hidden}
+h1{margin:0;padding:18px 16px 0;font-size:clamp(22px,2.2vw,32px);line-height:1.2;font-weight:700}
+.face{grid-row:3;display:none;justify-items:center;padding:0 16px}
+[data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:grid}
+[data-phase=final] h1,[data-phase=happy] h1{visibility:hidden}
+
+/* 남은 시간 */
+.days{margin:0;font-size:clamp(40px,min(6.4vw,10vh),92px);line-height:1.1;font-weight:700}
+.days span{font-weight:300;color:var(--soft);margin-left:.06em}
+.clock{
+  margin:.04em 0 .12em;display:flex;align-items:center;line-height:1.1;font-weight:200;letter-spacing:-.02em;
+  font-size:min(24vw,36vh,260px);font-variant-numeric:tabular-nums;
+}
+.clock i{display:grid;gap:.3em;margin:0 .06em}
+.clock i::before,.clock i::after{content:"";width:.07em;height:.07em;border-radius:50%;background:#5d5d64}
+.until{margin:0;word-break:keep-all;text-wrap:balance;color:var(--soft);font-size:clamp(15px,1.3vw,19px)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;grid-row:4;padding:clamp(20px,4vh,40px) 16px 0}
+[data-phase=final] .tools{display:none}
+button{
+  min-height:44px;padding:0 17px;border:1px solid var(--line);border-radius:8px;background:#000;color:#ececf0;
+  font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer;
+}
+button:hover{background:#1d1d21}
+button[aria-pressed=true]{background:#ececf0;color:#000}
+button:focus-visible,input:focus-visible{outline:3px solid #7db7ff;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 마지막 10초 */
+.final b{font-weight:200;line-height:1;font-size:min(62vw,78vh);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+
+/* 새해 */
+.happy p{margin:0}
+.happy .words{font-size:min(12vw,34vh);line-height:1.04;padding-bottom:.12em;font-weight:700;letter-spacing:-.03em;color:#fff}
+.happy .year{font-size:min(6vw,14vh);line-height:1.2;font-weight:200;color:var(--ink);margin-bottom:.1em}
+@media(orientation:portrait){
+  .happy .words{font-size:min(27vw,17vh)}
+  .happy .words span{display:block}
+  .happy .year{font-size:min(15vw,9vh)}
+}
+
+/* 전체 화면에서 가만히 있으면 단추와 커서를 숨김 */
+.idle{cursor:none}
+.idle .tools,.idle .panel{visibility:hidden}
+
+/* 높이가 낮은 화면(가로로 눕힌 폰) */
+@media(max-height:430px){h1{padding-top:8px;font-size:20px}.tools{padding-top:10px}.clock{font-size:min(18vw,32vh)}}

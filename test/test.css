@@ -1,0 +1,20 @@
+body{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#app{height:auto}
+input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#000;color:#fff;font:inherit;font-size:16px}
+
+#gate{align-self:center;justify-self:center;width:min(320px,calc(100vw - 32px));display:grid;gap:10px}
+#gate h1{padding:0 0 10px;font-size:24px}
+#wrong{margin:0;min-height:1.5em;color:#ff9d94}
+
+.panel{position:relative;padding:12px max(16px,3vw) 14px;border-top:1px solid #3a3a40;background:#17171a;font-size:15px}
+.panel p{margin:0 0 10px}
+.panel span{color:var(--soft);font-variant-numeric:tabular-nums;margin-left:8px}
+#jumps,#jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#jump{margin-top:8px}
+.panel button{padding:0 13px;font-size:15px;background:#17171a}
+.panel button:hover{background:#2a2a2f}
+.panel button[aria-pressed=true]{background:#ececf0}
+.panel.small #jumps,.panel.small #jump>:not(#fold){display:none}
+.panel.small{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
+.panel.small p,.panel.small #jump{margin:0}
+@media(max-width:600px){#jumps button{flex:1 1 30%}#when{flex:1 1 180px}}

@@ -1,0 +1,67 @@
+// 테스트 페이지: 비밀번호를 맞히면 시계를 원하는 때로 옮겨 볼 수 있습니다.
+// 비밀번호는 소스에 적지 않고, 되돌릴 수 없는 값(PBKDF2)만 비교합니다.
+{
+  const $ = id => document.getElementById(id);
+  const two = n => String(n).padStart(2, '0');
+  const KEY = 'countdown-test-pass';
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+
+  async function check(pass) {
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const salt = Uint8Array.from(LOCK.salt.match(/../g), x => parseInt(x, 16));
+    return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: LOCK.rounds }, raw, 256)) === LOCK.hash;
+  }
+
+  function open() {
+    $('gate').remove();
+    $('app').hidden = $('panel').hidden = false;
+    let shift = 0;
+    const app = startCountdown({ shift: () => shift });
+    const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+    const next = () => app.newYear(app.seoul(app.real()).getUTCFullYear() + 1);   // 다가오는 새해
+    const jumps = [
+      ['지금', null], ['하루 전', -DAY - 5000], ['1시간 전', -HOUR - 5000], ['1분 전', -MIN], ['15초 전', -15000],
+      ['새해 순간', -3000], ['1월 1일 낮', 12 * HOUR], ['1월 2일', DAY + 9 * HOUR]
+    ];
+    function go(at, button) {
+      shift = at === null ? 0 : at - app.real();
+      for (const b of $('jumps').children) b.setAttribute('aria-pressed', b === button);
+      app.refresh(); show();
+    }
+    for (const [name, at] of jumps) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', at === null);
+      b.onclick = () => go(at === null ? null : next() + at, b);
+      $('jumps').append(b);
+    }
+    const stamp = t => {
+      const d = app.seoul(t);
+      return [`${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())}`, `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`];
+    };
+    function show() { $('clock').textContent = `${shift ? '가상 시각' : '실제 시각'} ${stamp(app.now()).join(' ')}`; }
+    setInterval(show, 250); show();
+    $('when').value = stamp(next() - 20000).join('T');
+    $('jump').onsubmit = e => {
+      e.preventDefault();
+      const t = Date.parse($('when').value + '+09:00') || Date.parse($('when').value + ':00+09:00');
+      if (t) go(t, null);
+    };
+    $('fold').onclick = () => { $('fold').textContent = $('panel').classList.toggle('small') ? '펴기' : '접기'; };
+  }
+
+  $('gate').onsubmit = async e => {
+    e.preventDefault();
+    const pass = $('pass').value.trim();
+    $('wrong').textContent = '확인하는 중이에요';
+    if (await check(pass).catch(() => false)) {
+      try { sessionStorage.setItem(KEY, pass); } catch {}   // 이 탭을 닫으면 지워짐
+      open();
+    } else {
+      $('wrong').textContent = '비밀번호가 맞지 않아요';
+      $('pass').select();
+    }
+  };
+  let saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch {}
+  if (saved) check(saved).then(ok => { if (ok) open(); });
+}
