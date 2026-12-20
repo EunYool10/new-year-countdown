@@ -92,9 +92,7 @@ function createTalk(box, { real, admin }) {
   const list = box.querySelector('.list'), form = box.querySelector('form'), nick = box.querySelector('#nick'), say = box.querySelector('#say');
   const note = box.querySelector('.note'), answer = box.querySelector('.answer'), submit = box.querySelector('[type=submit]');
   dress(answer.lastElementChild, 'close', '취소'); dress(submit, 'send', '보내기');
-  const about = make('li', 'about');
-  about.innerHTML = ['여기 남긴 글은 누구나 볼 수 있어요.', '본명, 연락처, 링크는 적지 마세요.', '지운 글과 기기 종류는 관리 기록에 남아요.', '만 14세 이상만 쓸 수 있어요.',
-    '글을 남기면 <a href="https://eunyool10.github.io/new-year-countdown/terms.html" target="_blank">이용약관</a>이 적용돼요.', '<a href="https://eunyool10.github.io/new-year-countdown/privacy.html" target="_blank">개인정보 처리방침</a>'].map(line => `<p>${line}</p>`).join('');
+  const about = make('li', 'about', '여기 남긴 글은 누구나 볼 수 있어요.');
   const empty = make('li', 'about', '불러오는 중이에요');
   list.append(about, empty);
   if (admin) { nick.value = '은율'; nick.disabled = true; } else nick.value = me.name;

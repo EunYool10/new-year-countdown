@@ -315,7 +315,7 @@ function createScene(canvas) {
     ratio = min(2, devicePixelRatio || 1, sqrt(6e6 / (W * H)));
     canvas.width = back.width = round(W * ratio); canvas.height = back.height = round(H * ratio);
     u = clamp(min(H / 720, W / 620), .62, 1.7);
-    hz = H * .655; bankY = H - max(82, H * .125);
+    hz = H * (W < H ? .71 : .655); bankY = H - max(82, H * .125);
     build(); paint();
   }
   new ResizeObserver(resize).observe(canvas);

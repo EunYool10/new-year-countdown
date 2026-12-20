@@ -55,9 +55,9 @@ h1{margin:0;font:400 clamp(25px,3.3cqw,42px)/1.2 var(--num)}
 :is(.unit i,.final b,.happy .year,.happy .words){paint-order:stroke fill;-webkit-text-stroke:.048em var(--line)!important}
 :is(.unit small,.when span+span,.year span){-webkit-text-stroke:.14em var(--line)!important}
 
-/* 세로 화면: 날을 크게 한 줄, 시·분·초를 다음 줄에 */
+/* 세로 화면: 날을 크게 한 줄, 시·분·초를 다음 줄에. 위 여백은 현재 시각 줄이 도시 지붕에 닿지 않는 만큼 */
 @container (max-aspect-ratio:1/1){
-  .clock{flex-wrap:wrap;font-size:min(21.4cqw,16cqh);gap:.2em .17em}
+  .clock{flex-wrap:wrap;margin-top:clamp(max(10px,3.4cqh),min(9cqh,71cqh - 218px - 2.36*min(21.4cqw,16cqh)),84px);font-size:min(21.4cqw,16cqh);gap:.2em .17em}
   .clock .days{flex:0 0 100%;display:flex;align-items:baseline;font-size:1.75em;line-height:.8}
   .days small{margin:0 0 0 8px;font-size:clamp(22px,6.4cqw,38px)}
   .happy{--w:min(34cqw,(96cqh - 170px - var(--x))/3.35);grid-area:2/1;padding-top:6px}
@@ -158,7 +158,6 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .links li{border-bottom:1px solid #e8ecf3}
 #drawer .links a{display:block;padding:11px 0;border:0}
 #drawer .links a:hover{text-decoration:underline}
-.about a{color:#fff}
 dl{margin:0}
 dl div,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:34px}
 .row{min-height:48px}
