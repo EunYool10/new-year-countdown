@@ -1,11 +1,11 @@
-:root{color-scheme:light;--deep:#0d1535;--edge:#d9dee8;--mute:#5b6478;--edge3:inset 0 1px 0 rgb(255 255 255/.14),0 3px 0 #050919;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5.4C1 3.6 4 3.4 7 2.4 12 .4 17 0 22 1.2c4 1 7 .8 11 2 3 .9 6 1 7 2.6-2 1.4-5 .4-7 1.2-2 1-4-.6-7-.2-3 .5-4 1.4-7 .9-4-.7-6-.9-9-.3C6 8 2 7 0 5.4z'/%3E%3C/svg%3E");--gold:#ffcf5c;--kr:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--num:"Barlow Condensed","Arial Narrow",sans-serif}
+:root{color-scheme:light;--deep:#0d1535;--edge:#d9dee8;--mute:#5b6478;--edge3:inset 0 1px 0 rgb(255 255 255/.14),0 3px 0 #050919;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5.4C1 3.6 4 3.4 7 2.4 12 .4 17 0 22 1.2c4 1 7 .8 11 2 3 .9 6 1 7 2.6-2 1.4-5 .4-7 1.2-2 1-4-.6-7-.2-3 .5-4 1.4-7 .9-4-.7-6-.9-9-.3C6 8 2 7 0 5.4z'/%3E%3C/svg%3E");--gold:#f2c557;--kr:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--num:"Do Hyeon","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--sky:#172a3a;--snow:#dfe6e8;--bank:#a9bac0;--wood:#6a4c3d;--side:#42322a;--grain:#523c33}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 @supports(height:100dvh){html,body{height:100dvh}}
 input{-webkit-user-select:text;user-select:text}
 a,canvas{-webkit-user-drag:none}
-body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:17px/1.5 var(--kr)}
+body{margin:0;background:#172a3a;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:17px/1.5 var(--kr);font-synthesis-weight:none}
 #app{position:relative;height:100%;overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #app[data-ready="0"] .stage{visibility:hidden}
@@ -13,56 +13,58 @@ body{margin:0;background:#15214c;color:#fff;overflow:hidden;-webkit-user-select:
 /* 화면 글자. 크기는 창이 아니라 이 칸의 크기에 맞춤 */
 .stage{container-type:size;position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 header{grid-area:1/1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:clamp(14px,3.4cqh,30px) 5cqw 0}
-h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+h1{margin:0;font:400 clamp(25px,3.3cqw,42px)/1.2 var(--num)}
 .when{margin:0;font-size:clamp(15px,1.5cqw,18px);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
 .when span{display:block}
-[data-phase=count] .when span+span{color:var(--gold);font-weight:700}
-[data-phase=happy] .when span+span{font-size:15px}
+.when span+span{color:var(--gold);font:400 1.16em/1.4 var(--num)}
+.when span:empty{display:none}
 .face{grid-area:2/1;display:none;padding:0 5cqw}
 [data-phase=count] .count,[data-phase=final] .final,[data-phase=happy] .happy{display:block}
 [data-phase=final] header{visibility:hidden}
 [data-phase=happy] h1{display:none}
 [data-phase=happy] .when{margin-left:auto}
 
-.clock{display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(4px,2.4cqh,22px);font:600 min(var(--per,19cqw),35cqh,(100cqh - var(--rest,198px))/.86,290px)/.84 var(--num)}
-.clock.long{--per:17.2cqw}   /* 남은 날이 세 자리일 때 */
+.clock{--per:16.2cqw;display:flex;align-items:flex-start;gap:.2em;margin-top:clamp(10px,3.4cqh,32px);font:400 min(var(--per),36cqh,(100cqh - var(--rest,200px))/.78,290px)/.76 var(--num)}
+.clock.long{--per:14.7cqw}   /* 남은 날이 세 자리일 때 */
 .unit{flex:none;white-space:nowrap}
 .unit b,.unit em{display:inline-flex;font-weight:inherit;font-style:normal}
-.unit i{width:.455em;font-style:normal;text-align:center}
+.unit i{width:.56em;font-style:normal;text-align:center}
+.days i{width:auto}   /* 날은 하루에 한 번만 바뀌므로 글자 너비 그대로 */
 .unit em{margin-left:.16em;font-size:.36em;color:var(--gold)}
-.unit small{display:block;margin:10px 0 0 .1em;font:600 clamp(15px,2.1cqw,26px)/1.2 var(--kr)}
+.unit small{display:block;margin:10px 0 0 .1em;font:400 clamp(17px,2.1cqw,28px)/1.2 var(--num)}
 .now{margin:clamp(6px,2cqh,18px) 0 0;font-size:clamp(15px,1.5cqw,19px);font-weight:500;font-variant-numeric:tabular-nums;word-break:keep-all}
-.now span{display:inline-block}
-.now span+span{margin-left:1em;font-size:15px}
 
 .final{align-self:center;justify-self:center}
-.final b{display:block;font:700 min(70cqw,74cqh)/.8 var(--num)}
+.final b{display:block;font:400 min(70cqw,78cqh)/.8 var(--num)}
 /* 글자 크기 --w는 남는 높이에서 거꾸로 계산: --x는 아래 두 줄(다짐, 다음 새해)의 자리 */
-.happy{--x:44px;--w:min(15cqw,(94cqh - 80px - var(--x))/1.72);grid-area:1/1/3/2;padding-top:max(8px,4.5cqh)}
+.happy{--x:44px;--w:min(13cqw,(94cqh - 80px - var(--x))/1.72);grid-area:1/1/3/2;padding-top:max(8px,4.5cqh)}
 .happy.vowed{--x:118px}
 .happy p{margin:0}
 .happy p:empty{display:none}
-.happy .year{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font:600 calc(var(--w)*.55)/1 var(--num);color:var(--gold)}
+.happy .year{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font:400 calc(var(--w)*.55)/1 var(--num);color:var(--gold)}
 .happy .year b{font-weight:inherit}
-.happy .year span{font:700 clamp(17px,2.4cqw,30px)/1.3 var(--kr)}
-.happy .words{padding-bottom:.21em;font:700 var(--w)/.9 var(--num);letter-spacing:-.01em}   /* 아래 여백: p와 y의 꼬리 자리 */
+.happy .year span{font-size:clamp(18px,2.4cqw,32px);line-height:1.3}
+.happy .words{padding-bottom:.21em;font:400 var(--w)/.9 var(--num);letter-spacing:-.01em}   /* 아래 여백: p와 y의 꼬리 자리 */
 .happy .vow{margin-bottom:.35em;font-size:clamp(17px,2.4cqw,28px);font-weight:600;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
 .happy .next{font-size:clamp(16px,1.7cqw,21px);font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
 
-/* 글자 둘레에 하늘색 테두리를 둘러 달이나 눈 덮인 산과 겹쳐도 읽히게 */
-.year span,:is(header,.face) :is(h1,p,small){paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky,#15214c);stroke-linejoin:round}
-:is(.unit i,.final b,.happy .year,.happy .words){paint-order:stroke fill;-webkit-text-stroke:.07em var(--sky,#15214c)!important}
+/* 글자 둘레에 하늘색 테두리를 둘러 달이나 눈 덮인 산과 겹쳐도 읽히게. 시계와 큰 글자는 하늘보다 어두운 테두리 */
+.year span,:is(header,.face) :is(h1,p,small){paint-order:stroke fill;-webkit-text-stroke:.28em var(--sky);stroke-linejoin:round}
+.stage{--line:var(--sky)}
+@supports(color:color-mix(in srgb,red,blue)){.stage{--line:color-mix(in srgb,var(--sky),#000 60%)}}
+:is(.unit i,.final b,.happy .year,.happy .words){paint-order:stroke fill;-webkit-text-stroke:.048em var(--line)!important}
+:is(.unit small,.when span+span,.year span){-webkit-text-stroke:.14em var(--line)!important}
 
 /* 세로 화면: 날을 크게 한 줄, 시·분·초를 다음 줄에 */
 @container (max-aspect-ratio:1/1){
-  .clock{flex-wrap:wrap;font-size:min(25.5cqw,16cqh);gap:.16em .17em}
-  .clock .days{flex:0 0 100%;display:flex;align-items:baseline;font-size:1.65em;line-height:.8}
-  .days small{margin:0 0 0 8px;font-size:clamp(20px,6cqw,34px)}
+  .clock{flex-wrap:wrap;font-size:min(21.4cqw,16cqh);gap:.2em .17em}
+  .clock .days{flex:0 0 100%;display:flex;align-items:baseline;font-size:1.75em;line-height:.8}
+  .days small{margin:0 0 0 8px;font-size:clamp(22px,6.4cqw,38px)}
   .happy{--w:min(34cqw,(96cqh - 170px - var(--x))/3.35);grid-area:2/1;padding-top:6px}
   .happy.vowed{--x:134px}
   .happy .words{padding-bottom:.07em}
   .happy .words span{display:block}
-  .final b{font-size:min(92cqw,60cqh)}
+  .final b{font-size:min(76cqw,60cqh)}
 }
 
 /* 아주 낮은 화면: 머리말은 한 줄만, 다짐도 한 줄로 */
@@ -76,9 +78,9 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 @container (max-height:200px){
   .now,.when,.credit{display:none!important}
   header{padding-top:8px}
-  .clock{flex-wrap:nowrap;font-size:min(17cqw,(100cqh - 80px)/.9)}
+  .clock{flex-wrap:nowrap;font-size:min(var(--per),(100cqh - 84px)/.9)}
   .clock .days{flex:none;display:block;font-size:1em;line-height:inherit}
-  .days small{margin:10px 0 0 .1em;font-size:clamp(15px,2.1cqw,26px)}
+  .days small{margin:10px 0 0 .1em;font-size:clamp(17px,2.1cqw,28px)}
 }
 @container (max-height:135px){:is(header,.face){visibility:hidden}}
 
@@ -87,10 +89,17 @@ h1{margin:0;font-size:clamp(22px,3.1cqw,38px);line-height:1.25;font-weight:700;l
 .idle .tools{opacity:0}
 :is(.idle,.waking) .tools{pointer-events:none}
 [data-phase=final] :is(.tools,.credit){visibility:hidden}
-/* 단추와 같은 바탕이라 낮의 흰 눈밭에서도 밤에도 또렷함 */
-.credit{position:absolute;right:5cqw;bottom:max(19px,env(safe-area-inset-bottom));margin:0;padding:0 14px;border-radius:9px;background:var(--deep);box-shadow:var(--edge3);color:#fff;font-size:16px;font-weight:600;line-height:46px}
-.credit a{color:var(--gold)}
-.credit .icon{width:15px;height:15px;margin:0 0 -2px 2px;stroke-width:2.6}
+/* 눈밭에 꽂힌 나무 팻말(그림은 sign.js) */
+.credit{position:absolute;right:5cqw;bottom:max(6px,env(safe-area-inset-bottom) - 8px);isolation:isolate;height:60px;margin:0;padding:3px 17px 15px;color:#fdf3de;font:400 19px/42px var(--num)}
+.credit a{color:#ffd98c}
+.board{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;pointer-events:none}
+.board .plank{fill:var(--wood)}
+.board .dark{fill:var(--side)}
+.board .ground{fill:var(--bank)}
+.board .snow{fill:var(--snow)}
+.board :is(.grain,.nail,.cord){fill:none;stroke:var(--grain);stroke-width:1.3;stroke-linecap:round}
+.board .nail{stroke:var(--side);stroke-width:4}
+.board .cord{display:none;stroke:#d9c7a4;stroke-width:1.6}
 #drawer a{color:#1b5c96}
 a{color:inherit;text-decoration:none;border-bottom:1.5px solid}
 a:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
@@ -114,13 +123,14 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .tools button:is([aria-pressed=true],[aria-expanded=true]) .icon{color:inherit}
 .tools button:is([aria-pressed=true],[aria-expanded=true]):active{box-shadow:0 0 0 #aab6d3}
 :is(button,input,select):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
-/* 좁은 화면에서는 단추 줄에 자리가 없어 제목 옆으로 */
+/* 좁은 화면에서는 단추 줄에 자리가 없어, 팻말은 제목 옆에 줄로 매달림 */
 @container (max-width:800px){.tools{gap:6px}.tools button{gap:5px;padding:0 9px}.tools #share{min-width:0}.tools #chat{margin:0}}
 @container (max-width:660px){
-  .credit{top:clamp(14px,3.4cqh,30px);bottom:auto;padding:0 10px;font-size:15px;line-height:31px}
+  .credit{top:clamp(14px,3.4cqh,30px);bottom:auto;height:36px;padding:3px 13px 0;font-size:17px;line-height:32px}
+  .credit .post{display:none}
+  .credit .cord{display:inline}
   .when,[data-phase=happy] .when{flex-basis:100%;margin-left:0;text-align:left}
-  /* 폰에서는 동기화 문구를 빼고(자세히에 있음) 단추는 같은 너비로 한 줄 */
-  .now span+span,[data-phase=happy] .when span+span{display:none}
+  /* 폰에서는 단추를 같은 너비로 한 줄 */
   .tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
   .tools button{flex-direction:column;gap:5px;min-width:0;min-height:60px;margin:0;padding:3px 0 0;font-size:14px;white-space:nowrap}
   .tools :is(#share,#chat){min-width:0;margin:0}
@@ -137,7 +147,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #drawer .top{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1px solid var(--edge)}
 .top h2{margin:0;font-size:20px;line-height:1.3}
 #drawer section{padding:18px 20px;border-bottom:1px solid var(--edge)}
-#drawer section:last-child{border:0;padding-bottom:28px}
+#drawer section:last-child{border:0;padding-bottom:max(32px,env(safe-area-inset-bottom) + 16px)}
 #drawer h3{margin:0 0 8px;font-size:16px;font-weight:700}
 #drawer button{padding:0 16px;border:1px solid #aab2c4;background:#fff;color:#161d33}
 #drawer button:hover{background:#eff2f8}
@@ -182,6 +192,7 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 
 /* 댓글: 풍경이 비치는 어두운 칸에 말풍선 */
 #talk{display:flex;flex-direction:column;background:rgb(9 15 40/.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font-size:16px}
+#talk .top{padding-right:20px}
 #talk h2{flex:1;font-size:18px;white-space:nowrap}
 #talk input{height:40px;padding:0 12px;border:0;border-radius:10px;background:rgb(255 255 255/.14);color:#fff;font:500 16px/1.2 var(--kr)}
 #talk input::placeholder{color:#b9c2da;opacity:1}
@@ -195,7 +206,7 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 .list{flex:1;scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.35) transparent;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:26px 20px 10px;list-style:none;-webkit-mask-image:linear-gradient(transparent,#000 30px);mask-image:linear-gradient(transparent,#000 30px)}
 .list li:first-child{margin-top:auto}
 .list p{margin:0}
-.about{color:#b9c2da;font-size:14px;line-height:1.5;word-break:keep-all}
+.about{color:#b9c2da;font-size:14px;line-height:1.65;word-break:keep-all}
 .bubble{width:fit-content;max-width:100%;padding:11px 16px;border-radius:20px 20px 20px 5px;background:rgb(255 255 255/.16);font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
 .dev .bubble{background:#26407c}
 .gone .bubble{background:rgb(255 255 255/.09);color:#aab3cb;font-size:15px;font-style:italic;font-weight:500}
@@ -209,7 +220,7 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 .meta .icon{width:15px;height:15px;stroke-width:2.3}
 .meta button:hover{background:rgb(255 255 255/.14);color:#fff}
 .meta button[data-sure]{background:#8e2f2a;color:#fff}
-#talk form{padding:6px 16px max(16px,env(safe-area-inset-bottom))}
+#talk form{padding:6px 20px max(16px,env(safe-area-inset-bottom))}
 #talk form div{display:flex;gap:8px}
 #talk form #say{flex:1;height:50px;padding:0 16px;border-radius:16px;background:#f3f6fb;color:#161d33}
 #talk form #say::placeholder{color:#5f6a82}
@@ -218,12 +229,12 @@ input[type=range]{width:170px;height:32px;accent-color:#22639b;cursor:pointer}
 #talk [type=submit].ready:hover{background:#fff}
 #talk [type=submit]:active{transform:translateY(2px)}
 #talk [type=submit]:disabled{cursor:default}
-.answer{display:flex;align-items:center;gap:10px;margin:0 4px 4px;font-size:14px;color:#dde3f2}
+.answer{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:14px;color:#dde3f2}
 .answer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .answer button{gap:3px;min-height:34px;padding:0 8px;border:0;background:none;color:#fff;font-size:14px}
 .answer .icon{width:15px;height:15px}
 .answer button:hover{background:rgb(255 255 255/.14)}
-.note{margin:0 4px 6px;color:#ffd0b8;font-size:15px}
+.note{margin:0 0 6px;color:#ffd0b8;font-size:15px}
 .note:empty{display:none}
 
 @media(min-width:641px){.open .stage{right:min(400px,50%)}}

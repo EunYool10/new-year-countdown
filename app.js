@@ -22,7 +22,7 @@ function startCountdown(options = {}) {
           <div class="unit"><b></b><small>분</small></div>
           <div class="unit secs"><b></b><em aria-hidden="true"></em><small>초</small></div>
         </div>
-        <p class="now"><span></span><span></span></p>
+        <p class="now"></p>
       </section>
       <section class="face final" aria-live="assertive"><b></b></section>
       <section class="face happy" aria-live="polite">
@@ -38,7 +38,7 @@ function startCountdown(options = {}) {
         <button type="button" id="chat" aria-expanded="false" aria-controls="talk"></button>
         <button type="button" id="more" aria-expanded="false" aria-controls="drawer"></button>
       </div>
-      <p class="credit">제작 <a href="${PROFILE}" data-leave>은율${icon('go')}</a></p>
+      <p class="credit">제작 <a href="${PROFILE}" data-leave>은율</a></p>
     </div>
     <aside id="drawer" aria-label="자세히" hidden>
       <div class="top"><h2>자세히</h2><button type="button" class="close"></button></div>
@@ -94,7 +94,7 @@ function startCountdown(options = {}) {
           <li><a href="${REPO}/issues" data-leave>문의 게시판</a></li>
           <li><a href="${REPO}/security/policy" data-leave>보안 정책</a></li>
         </ul>
-        <p class="hint">© 2026 은율. 그림, 소리, 코드의 권리는 은율에게 있어요. 글꼴 Pretendard와 Barlow Condensed는 SIL Open Font License 1.1을 따라요.</p>
+        <p class="hint">© 2026 은율. 그림, 소리, 코드의 권리는 은율에게 있어요. 글꼴 Pretendard와 도현체는 SIL Open Font License 1.1을 따라요.</p>
       </section>
     </aside>
     <aside id="talk" aria-label="댓글" hidden></aside>
@@ -107,9 +107,10 @@ function startCountdown(options = {}) {
   const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   dress($('#full'), 'full', '전체 화면'); dress($('#share'), 'share', '공유'); dress($('#sound'), 'mute', '소리 켜기'); dress($('#chat'), 'chat', '댓글'); dress($('#more'), 'more', '자세히');
   dress($('#resync'), 'sync', '다시 맞추기'); dress($('#ics'), 'date', '캘린더에 추가');
-  const title = $('h1'), [head1, head2] = $('.when').children, [under1, under2] = $('.now').children, days = $('.days'), cents = $('.secs em');
+  const title = $('h1'), [head1, head2] = $('.when').children, under = $('.now'), days = $('.days'), cents = $('.secs em');
   const units = [...app.querySelectorAll('.unit b')], last = $('.final b'), drawer = $('#drawer'), tools = $('.tools');
   const theme = document.querySelector('meta[name=theme-color]');
+  sign($('.credit'), 8);
   // 숫자마다 같은 너비의 칸에 넣어 글자가 흔들리지 않게 함
   function digits(el, text) {
     if (el.childElementCount !== text.length) el.innerHTML = '<i></i>'.repeat(text.length);
@@ -192,10 +193,9 @@ function startCountdown(options = {}) {
     const target = first ? y : y + 1, info = yearInfo(target);   // 화면이 나타내는 해
     if (target !== shownYear) { shownYear = target; app.style.setProperty('--gold', info.accent); }
     scene.look({ year: target });
-    const synced = state === 'ok' ? `실제 시각과 동기화됨, 오차 ±${errorText()}초` : state === 'device' ? '서버에 닿지 않아 이 기기 시계로 세는 중' : '실제 시각에 맞추는 중';
     const clockLine = `서울 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${weekday(d)} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`;
     if (first) {                                     // 1월 1일 하루 동안
-      put(head1, clockLine); put(head2, synced);
+      put(head1, clockLine); put(head2, '');
       put($('.year b'), String(y)); put($('.year span'), info.title);
       put($('.vow'), set.vow); $('.happy').classList.toggle('vowed', !!set.vow);
       put($('.next'), `${y + 1}년 새해까지 ${Math.floor((s - 1) / 86400)}일 ${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`);
@@ -210,12 +210,12 @@ function startCountdown(options = {}) {
       put(title, `${y + 1}년 새해까지`);
       put(head1, `${y + 1}년 1월 1일 ${weekday(new Date(Date.UTC(y + 1, 0, 1)))} 0시, 서울 시간`);
       put(head2, info.title);
-      put(under1, clockLine); put(under2, synced);
+      put(under, clockLine);
       enter('count');
       numbers(left);
     }
     scene.time(t);
-    if (shade !== scene.color) { shade = scene.color; app.style.setProperty('--sky', shade); app.style.setProperty('--snow', scene.snow); if (theme) theme.content = shade; }
+    if (shade !== scene.color) { shade = scene.color; app.style.setProperty('--sky', shade); for (const [k, v] of [['--snow', scene.snow], ['--bank', scene.bank], ...scene.wood.map((c, i) => [['--wood', '--side', '--grain'][i], c])]) app.style.setProperty(k, v); if (theme) theme.content = shade; }
     details();
     // 남은 시간의 초와 시계의 초는 같은 순간에 바뀌므로 한 번만 맞추면 됨
     timer = setTimeout(tick, 1000 - ((t % 1000) + 1000) % 1000 + 3);

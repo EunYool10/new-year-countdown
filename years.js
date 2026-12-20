@@ -1,4 +1,4 @@
-// 해마다 달라지는 것: 이름(간지), 색, 띠 동물. 2027년부터 2050년까지 두 바퀴를 돕니다.
+// 해마다 달라지는 것: 이름, 색, 띠 동물. 2027년부터 2050년까지 두 바퀴를 돕니다.
 const YEARS = { from: 2027, to: 2050 };
 
 function yearInfo(y) {
@@ -7,9 +7,9 @@ function yearInfo(y) {
   const color = ['푸른', '붉은', '노란', '흰', '검은'][tone];
   return {
     branch, animal,
-    title: `${'갑을병정무기경신임계'[stem]}${'자축인묘진사오미신유술해'[branch]}년 ${color} ${animal}의 해`,
+    title: `${color} ${animal}의 해`,
     short: `${color} ${animal}`,
-    accent: ['#8ad4ff', '#ffa08a', '#ffcf5c', '#ffffff', '#cdbfff'][tone],   // 어두운 하늘에서 읽히는 글자색
+    accent: ['#a3d3d8', '#f58f62', '#f2c557', '#fbf7ec', '#c3bfcb'][tone],   // 어두운 하늘에서 읽히는 글자색
     scarf: ['#2f7fd0', '#d8453c', '#f0b02e', '#ffffff', '#23263a'][tone]       // 눈 동물의 목도리
   };
 }

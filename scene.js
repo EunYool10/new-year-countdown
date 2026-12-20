@@ -33,10 +33,10 @@ function createScene(canvas) {
   }
 
   /* ---------- 색 ---------- */
-  const NIGHT = { sky: '#15214c', glow: '#4a62ab', far: '#24356c', cap: '#8395cf', near: '#16224e', city: '#0c1433', water: '#1a2a5e', bank: '#7283bd', shade: '#5566a3' };
-  const DUSK = { sky: '#3c3475', glow: '#e0683c', far: '#734472', cap: '#e3a596', near: '#4b2c59', city: '#2a1a3b', water: '#62406f', bank: '#c89aa6', shade: '#a67a92' };
-  const DAWN = { sky: '#33508b', glow: '#d8766b', far: '#6b6a9c', cap: '#f0cfc9', near: '#474b7e', city: '#2a3059', water: '#576a9f', bank: '#cdc4dc', shade: '#a9a3c6' };
-  const DAY = { sky: '#22639b', glow: '#4a8dbd', far: '#5886ac', cap: '#e9f2f8', near: '#33618a', city: '#1f4466', water: '#2b6a96', bank: '#e6eef4', shade: '#bccfdd' };
+  const NIGHT = { sky: '#172a3a', cloud: '#20384a', far: '#2c4856', cap: '#a6babf', near: '#1a323f', city: '#0e1d27', water: '#1f3a4a', bank: '#a9bac0', shade: '#8399a1' };
+  const DUSK = { sky: '#65474f', cloud: '#83594f', far: '#80585a', cap: '#ecbd9d', near: '#503541', city: '#2c212c', water: '#74555a', bank: '#dbbcae', shade: '#b8968a' };
+  const DAWN = { sky: '#3d5b70', cloud: '#6b7480', far: '#75808f', cap: '#f0d6c6', near: '#48596b', city: '#293746', water: '#587487', bank: '#dad8da', shade: '#b2b2ba' };
+  const DAY = { sky: '#2c6f8c', cloud: '#4587a0', far: '#6595a5', cap: '#f1f5f3', near: '#3c7081', city: '#274d5c', water: '#377a92', bank: '#eef1ee', shade: '#c5d1d2' };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const hex = c => '#' + c.map(v => round(v).toString(16).padStart(2, '0')).join('');
   const mix = (x, y, k) => { const p = rgb(x), q = rgb(y); return hex(p.map((v, i) => v + (q[i] - v) * k)); };
@@ -48,7 +48,7 @@ function createScene(canvas) {
 
   /* ---------- 도시와 산(크기가 바뀔 때만 다시 만듦) ---------- */
   let W = 0, H = 0, u = 1, hz = 0, bankY = 0, ratio = 1;
-  let houses = [], stars = [], farLine = [], nearLine = [], capLine = [];
+  let houses = [], stars = [], clouds = [], farLine = [], nearLine = [], capLine = [];
   function build() {
     const r = seeded(year);   // 해마다 다른 도시
     const line = (base, parts) => { const p = []; for (let x = 0; x <= W + 6; x += 6) p.push([x, base - parts.reduce((s, [a, len, o]) => s + a * H * (.5 + .5 * sin(x / (len * u) + o)), 0)]); return p; };
@@ -60,6 +60,12 @@ function createScene(canvas) {
     capLine = farLine.map(([x, y], i) => [x, y + max(0, (top + .07 * H - y)) * (.5 + .35 * sin(i * 1.3) * sin(i * .5))]);
     stars = Array.from({ length: round(clamp(W * H / 16000, 24, 70)) }, () => [r() * W, r() ** 1.5 * hz * .72, .5 + r() * .9]);
 
+    // 종이를 오린 듯한 구름: 바닥은 평평하고 위는 크기가 다른 둥근 마디
+    clouds = [[.1, .17, 1.25], [.47, .085, .8], [.73, .3, 1.5], [.98, .13, 1.05]].map(([x, y, s]) => {
+      const bumps = []; let at = 0;
+      for (let i = 0, n = 4 + floor(r() * 3); i < n; i++) { const k = (i === 0 || i === n - 1 ? rr(r, 8, 12) : rr(r, 13, 24)) * s * u; at += k * .95; bumps.push([at, k]); at += k * .55; }
+      return { x: W * x - at / 2, y: H * y, w: at, bumps };
+    });
     houses = [];
     let x = -10 * u, n = 101;
     while (x < W) {
@@ -106,24 +112,22 @@ function createScene(canvas) {
     c.globalAlpha = 1;
     c.fillStyle = pal.sky; c.fillRect(0, 0, W, hz + 2);
 
-    // 빛을 둘러싼 둥근 색면
-    const halo = (x, y, power) => {
-      c.fillStyle = pal.glow;
-      for (const k of [.74, .5, .31, .17]) { c.globalAlpha = .17 * power; disc(c, x, y, k * max(W, H * .9)); }
-      c.globalAlpha = 1;
-    };
     const sunOn = mode === 'auto' ? sky.sun.alt > -1.2 : mode !== 'night';
     const sunAt = mode === 'day' ? [W * .95, H * .17] : mode === 'dusk' ? [W * .93, hz - .12 * H] : spot(sky.sun);
     const moonOn = sky.moon.alt > 0 && (mode === 'auto' || mode === 'night');
     const moonAt = spot(sky.moon), sunPower = clamp((alt + 11) / 9);
-    if (sunPower) halo(sunAt[0], sunOn ? sunAt[1] : hz, sunPower);
-    if (sunPower < 1) moonOn ? halo(moonAt[0], moonAt[1], (1 - sunPower) * .8) : halo(W * .62, hz, (1 - sunPower) * .6);
 
     c.fillStyle = '#fff';
     for (const [x, y, s] of stars) { c.globalAlpha = clamp((-5 - alt) / 8) * .75; disc(c, x, y, s); }
     c.globalAlpha = 1;
     if (moonOn) moon(c, moonAt[0], moonAt[1], 21 * u, sky.phase);
     if (sunOn) { c.fillStyle = alt < 6 ? '#ffc56b' : '#ffe2a0'; disc(c, sunAt[0], sunAt[1], 27 * u); }
+    c.fillStyle = pal.cloud;
+    for (const v of clouds) {
+      c.beginPath(); c.roundRect(v.x - 10 * u, v.y - 5 * u, v.w + 26 * u, 7 * u, 3.5 * u);
+      for (const [at, k] of v.bumps) { c.moveTo(v.x + at - k, v.y); c.arc(v.x + at, v.y, k, PI, 0); }
+      c.fill();
+    }
 
     // 산
     fillLine(c, farLine, pal.cap, hz); fillLine(c, capLine, pal.far, hz);
@@ -176,7 +180,7 @@ function createScene(canvas) {
     if (!v.flat && v.roof < .3) c.fillRect(v.x + v.w * .25, y - 7 * u, v.w * .5, 8 * u);
     else if (!v.flat && v.roof < .45) c.fillRect(v.x + v.w * .6, y - 15 * u, 1.6 * u, 16 * u);
     c.fillStyle = pal.cap; c.globalAlpha = .75; c.fillRect(v.x, y, v.w, 1.8 * u); c.globalAlpha = 1;   // 지붕의 눈
-    if (v.flat) { c.fillStyle = mix(pal.city, '#ffffff', .5); c.font = `600 ${7.5 * u}px "Barlow Condensed",sans-serif`; c.textAlign = 'center'; c.fillText(v.no, v.x + v.w / 2, y + 10.5 * u); }
+    if (v.flat) { c.fillStyle = mix(pal.city, '#ffffff', .5); c.font = `600 ${7.5 * u}px "Do Hyeon",sans-serif`; c.textAlign = 'center'; c.fillText(v.no, v.x + v.w / 2, y + 10.5 * u); }
     const off = left && v.turn > left;   // 마지막 10초: 차례로 불이 꺼짐
     let on = 0;
     for (const [x, yy, w, h, k, tint] of v.win) {
@@ -321,7 +325,9 @@ function createScene(canvas) {
   return {
     bodies,
     get color() { return pal.sky; },
-    get snow() { return mix(pal.bank, '#ffffff', .4); },   // 단추 위에 쌓인 눈
+    get snow() { return mix(pal.bank, '#ffffff', .55); },   // 팻말 위에 쌓인 눈
+    get bank() { return pal.bank; },
+    get wood() { return ['#8d5e3e', '#553521', '#6b4329'].map(c => mix(c, pal.sky, .3 * dark)); },   // 판자, 그늘진 옆면, 나뭇결
     set onpop(f) { onpop = f; },
     time(t) { time = t; if (W && Math.abs(t - drawnAt) > 20000) paint(); },
     look(o) {   // { year, mode, snowing, left, happy, partyStart }
